@@ -5,3 +5,4 @@ resources:
   - servicemonitor-longhorn.yaml
   - podmonitor-flux.yaml
   - podmonitor-cert-manager.yaml
+  - networkpolicy-longhorn-metrics.yaml
