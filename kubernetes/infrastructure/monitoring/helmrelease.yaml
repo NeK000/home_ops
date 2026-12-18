@@ -26,6 +26,12 @@ spec:
   values:
     kubeProxy:
       enabled: false
+    kubeControllerManager:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    kubeEtcd:
+      enabled: false
     kubelet:
       serviceMonitor:
         interval: 30s
