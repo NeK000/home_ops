@@ -6,3 +6,4 @@ resources:
   - externalsecret-alertmanager.yaml
   - externalsecret-grafana.yaml
   - httproute-grafana.yaml
+  - httproute-grafana-redirect.yaml
