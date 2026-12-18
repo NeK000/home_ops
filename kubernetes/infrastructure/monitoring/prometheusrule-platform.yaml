@@ -1,0 +1,53 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: platform-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: cert-manager
+      rules:
+        - alert: CertManagerCertificateNotReady
+          expr: certmanager_certificate_ready_status{condition="False"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Certificate is not ready
+            description: Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready.
+        - alert: CertManagerCertificateExpiringSoon
+          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 14 * 86400
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Certificate expires within 14 days
+            description: Certificate {{ $labels.namespace }}/{{ $labels.name }} expires soon.
+    - name: longhorn
+      rules:
+        - alert: LonghornDiskUnhealthy
+          expr: longhorn_disk_health == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Longhorn disk is unhealthy
+            description: Disk {{ $labels.disk }} on node {{ $labels.node }} is unhealthy.
+        - alert: LonghornNodeNotReady
+          expr: longhorn_node_status{condition="ready"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Longhorn node is not ready
+            description: Longhorn node {{ $labels.node }} is not ready.
+        - alert: LonghornDiskUsageHigh
+          expr: longhorn_disk_usage_bytes / longhorn_disk_capacity_bytes > 0.8
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: Longhorn disk usage is above 80 percent
+            description: Disk {{ $labels.disk }} on node {{ $labels.node }} is above 80 percent usage.
