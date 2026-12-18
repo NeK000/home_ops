@@ -7,4 +7,3 @@ resources:
   - longhorn
   - envoy-gateway
   - network
-  - monitoring

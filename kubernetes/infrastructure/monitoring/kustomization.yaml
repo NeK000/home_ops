@@ -6,6 +6,3 @@ resources:
   - externalsecret-alertmanager.yaml
   - externalsecret-grafana.yaml
   - httproute-grafana.yaml
-  - prometheusrule-platform.yaml
-  - servicemonitor-longhorn.yaml
-  - podmonitor-flux.yaml
