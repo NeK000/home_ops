@@ -4,3 +4,4 @@ resources:
   - prometheusrule-platform.yaml
   - servicemonitor-longhorn.yaml
   - podmonitor-flux.yaml
+  - podmonitor-cert-manager.yaml
