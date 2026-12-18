@@ -1,0 +1,55 @@
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: "off"
+hostname: freyja
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/640482ebce505b71d8c7043bbebd694f1aa85e459cc26e72d8d519dff1f3275b:v1.14.8
+provisioning:
+  diskSelector:
+    match: disk.model == "THNSN5256GPU7 TOSHIBA"
+  wipe: false
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: bond0-m0
+selector:
+  match: glob("c8:5b:76:2e:29:8c", mac(link.hardware_addr)) && glob("e1000e", link.driver)
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+links:
+  - bond0-m0
+bondMode: active-backup
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+---
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local
+podSubnets:
+  - 10.69.0.0/16
+serviceSubnets:
+  - 10.96.0.0/16
+---
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn
+provisioning:
+  diskSelector:
+    match: disk.model == "KINGSTON SNVS500G"
+  minSize: 10GiB
+  grow: true
