@@ -1,0 +1,45 @@
+cluster:
+  name: home-ops
+  id: 1
+ipam:
+  mode: kubernetes
+kubeProxyReplacement: true
+kubeProxyReplacementHealthzBindAddr: 0.0.0.0:10256
+routingMode: native
+ipv4NativeRoutingCIDR: 10.69.0.0/16
+autoDirectNodeRoutes: true
+devices: bond+
+endpointRoutes:
+  enabled: true
+socketLB:
+  enabled: true
+  hostNamespaceOnly: true
+cgroup:
+  automount:
+    enabled: false
+  hostRoot: /sys/fs/cgroup
+cni:
+  exclusive: true
+l2announcements:
+  enabled: true
+operator:
+  replicas: 1
+rollOutCiliumPods: true
+securityContext:
+  capabilities:
+    ciliumAgent:
+      - CHOWN
+      - KILL
+      - NET_ADMIN
+      - NET_RAW
+      - IPC_LOCK
+      - SYS_ADMIN
+      - SYS_RESOURCE
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cleanCiliumState:
+      - NET_ADMIN
+      - SYS_ADMIN
+      - SYS_RESOURCE
