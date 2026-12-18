@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-nikolov-fyi
+  namespace: network
+spec:
+  secretName: wildcard-nikolov-fyi-tls
+  issuerRef:
+    name: letsencrypt-cloudflare
+    kind: ClusterIssuer
+  commonName: "*.nikolov.fyi"
+  dnsNames:
+    - nikolov.fyi
+    - "*.nikolov.fyi"
