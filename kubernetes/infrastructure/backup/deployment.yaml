@@ -38,13 +38,13 @@ spec:
             - --config=/config/rclone/rclone.conf
             - --auth-key=$(RCLONE_S3_AUTH_KEY)
             - --vfs-cache-mode=off
-            - --temp-dir=/tmp/rclone
+            - --temp-dir=/tmp
             - --dir-cache-time=15s
             - --multipart-streaming-buffer-limit=64M
             - --multipart-streaming-buffer-total=256M
             - --multipart-max-uploads=16
             - --metadata-max-objects=10000
-            - pcloud-crypt:
+            - "pcloud-crypt:"
           env:
             - name: HOME
               value: /tmp
