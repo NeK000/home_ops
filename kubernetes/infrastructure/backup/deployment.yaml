@@ -44,7 +44,7 @@ spec:
             - --multipart-streaming-buffer-total=256M
             - --multipart-max-uploads=16
             - --metadata-max-objects=10000
-            - pcloud-crypt:
+            - "pcloud-crypt:"
           env:
             - name: HOME
               value: /tmp
