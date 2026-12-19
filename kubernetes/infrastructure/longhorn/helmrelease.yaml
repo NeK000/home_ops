@@ -25,6 +25,10 @@ spec:
     defaultSettings:
       defaultDataPath: /var/mnt/longhorn
       defaultReplicaCount: 1
+    defaultBackupStore:
+      backupTarget: s3://longhorn@us-east-1/
+      backupTargetCredentialSecret: longhorn-backup-target
+      pollInterval: 180
     persistence:
       defaultClass: true
       defaultClassReplicaCount: 1

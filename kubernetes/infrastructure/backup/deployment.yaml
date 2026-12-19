@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rclone-s3
+  namespace: backup
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: rclone-s3
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rclone-s3
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1009
+        runAsGroup: 1009
+        fsGroup: 1009
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - serve
+            - s3
+            - --addr=:8080
+            - --config=/config/rclone/rclone.conf
+            - --auth-key=$(RCLONE_S3_AUTH_KEY)
+            - --vfs-cache-mode=off
+            - --temp-dir=/tmp/rclone
+            - --dir-cache-time=15s
+            - --multipart-streaming-buffer-limit=64M
+            - --multipart-streaming-buffer-total=256M
+            - --multipart-max-uploads=16
+            - --metadata-max-objects=10000
+            - pcloud-crypt:
+          env:
+            - name: HOME
+              value: /tmp
+            - name: XDG_CACHE_HOME
+              value: /tmp/cache
+            - name: RCLONE_S3_AUTH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rclone-config
+                  key: auth-key
+          ports:
+            - name: s3
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: s3
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: s3
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /config/rclone
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          secret:
+            secretName: rclone-config
+            defaultMode: 0440
+            items:
+              - key: rclone.conf
+                path: rclone.conf
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
