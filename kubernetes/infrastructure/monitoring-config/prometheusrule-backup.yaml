@@ -1,0 +1,46 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: backup-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: backup
+      rules:
+        - alert: LonghornBackupTargetUnavailable
+          expr: longhorn_backup_target_status{condition="unavailable"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Longhorn backup target unavailable
+            description: Backup target {{ $labels.backup_target }} is unavailable.
+        - alert: LonghornBackupFailed
+          expr: longhorn_backup_state == 4
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Longhorn backup failed
+            description: Backup {{ $labels.backup }} for volume {{ $labels.volume }} is in Error state.
+        - alert: LonghornBackupStale
+          expr: longhorn_volume_last_backup_at > 0 and (time() - longhorn_volume_last_backup_at) > 172800
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: Longhorn volume backup is stale
+            description: Volume {{ $labels.volume }} has no successful backup in over 48 hours.
+        - alert: RcloneS3GatewayUnavailable
+          expr: |
+            kube_deployment_status_replicas_available{namespace="backup",deployment="rclone-s3"} < 1
+            or
+            absent(kube_deployment_status_replicas_available{namespace="backup",deployment="rclone-s3"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: rclone S3 gateway unavailable
+            description: Backup gateway rclone-s3 has no available replicas.
