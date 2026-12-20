@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - externalsecret-rclone.yaml
   - externalsecret-longhorn.yaml
+  - recurringjob.yaml
   - deployment.yaml
   - service.yaml
