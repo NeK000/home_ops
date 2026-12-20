@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - prometheusrule-platform.yaml
+  - prometheusrule-backup.yaml
   - servicemonitor-longhorn.yaml
   - podmonitor-flux.yaml
   - podmonitor-cert-manager.yaml
