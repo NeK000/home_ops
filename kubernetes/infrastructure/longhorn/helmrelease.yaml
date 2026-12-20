@@ -25,6 +25,7 @@ spec:
     defaultSettings:
       defaultDataPath: /var/mnt/longhorn
       defaultReplicaCount: 1
+      allowRecurringJobWhileVolumeDetached: true
     defaultBackupStore:
       backupTarget: s3://longhorn@us-east-1/
       backupTargetCredentialSecret: longhorn-backup-target
@@ -32,3 +33,6 @@ spec:
     persistence:
       defaultClass: true
       defaultClassReplicaCount: 1
+      recurringJobSelector:
+        enable: true
+        jobList: '[{"name":"daily-backup","isGroup":false}]'
