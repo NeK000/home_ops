@@ -7,4 +7,5 @@ resources:
   - infrastructure.yaml
   - monitoring.yaml
   - monitoring-config.yaml
+  - tools.yaml
   - flux-system.yaml
