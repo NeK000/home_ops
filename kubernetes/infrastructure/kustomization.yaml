@@ -6,5 +6,6 @@ resources:
   - cert-manager
   - longhorn
   - backup
+  - cloudnative-pg
   - envoy-gateway
   - network
