@@ -8,4 +8,5 @@ resources:
   - monitoring.yaml
   - monitoring-config.yaml
   - tools.yaml
+  - karakeep.yaml
   - flux-system.yaml
