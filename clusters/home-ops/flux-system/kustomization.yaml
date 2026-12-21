@@ -9,4 +9,6 @@ resources:
   - monitoring-config.yaml
   - tools.yaml
   - karakeep.yaml
+  - paperless.yaml
+  - actual.yaml
   - flux-system.yaml
