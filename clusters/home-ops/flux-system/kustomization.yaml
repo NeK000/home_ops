@@ -11,4 +11,5 @@ resources:
   - karakeep.yaml
   - paperless.yaml
   - actual.yaml
+  - openwebui.yaml
   - flux-system.yaml
