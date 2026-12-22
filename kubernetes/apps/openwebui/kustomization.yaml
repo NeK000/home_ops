@@ -7,3 +7,4 @@ resources:
   - deployment-openwebui.yaml
   - service.yaml
   - httproute.yaml
+  - httproute-ollama.yaml
