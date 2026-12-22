@@ -17,7 +17,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: tika
-          image: apache/tika:latest
+          image: apache/tika:4.3.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
