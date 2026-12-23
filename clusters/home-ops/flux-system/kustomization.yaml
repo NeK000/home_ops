@@ -16,4 +16,5 @@ resources:
   - gatus.yaml
   - ha-mcp.yaml
   - homepage.yaml
+  - searxng.yaml
   - flux-system.yaml
