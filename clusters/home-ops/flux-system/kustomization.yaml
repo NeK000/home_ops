@@ -17,4 +17,5 @@ resources:
   - ha-mcp.yaml
   - homepage.yaml
   - searxng.yaml
+  - training.yaml
   - flux-system.yaml
