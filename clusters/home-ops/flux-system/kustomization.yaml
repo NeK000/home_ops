@@ -13,4 +13,5 @@ resources:
   - actual.yaml
   - openwebui.yaml
   - docs.yaml
+  - gatus.yaml
   - flux-system.yaml

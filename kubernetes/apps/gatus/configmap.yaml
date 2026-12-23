@@ -1,0 +1,264 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gatus-config
+  namespace: gatus
+data:
+  config.yaml: |
+    storage:
+      type: sqlite
+      path: /data/data.db
+
+    ui:
+      title: IAC Status
+      header: IAC Status
+
+    alerting:
+      ntfy:
+        url: "https://ntfy.sh"
+        topic: "${GATUS_NTFY_TOPIC}"
+        default-alert:
+          enabled: true
+          failure-threshold: 3
+          success-threshold: 2
+          send-on-resolved: true
+
+    # Post-migration: every application lives on fenrir (10.50.10.160) behind one
+    # Traefik. Endpoints use the public .nikolov.fyi names, which resolve through
+    # UniFi to fenrir, so a failing name is a failing app. The four ODIN LXCs are
+    # stopped; their checks are gone on purpose.
+
+    endpoints:
+      - name: FENRIR_SSH
+        group: HOST
+        url: "tcp://10.50.10.160:22"
+        interval: 1m
+        conditions:
+          - "[CONNECTED] == true"
+        alerts:
+          - type: ntfy
+
+      - name: EDGE_TLS
+        group: EDGE
+        url: "https://paperless.nikolov.fyi/"
+        interval: 5m
+        conditions:
+          - "[CERTIFICATE_EXPIRATION] > 720h"
+        alerts:
+          - type: ntfy
+
+      - name: EDGE_TRAEFIK
+        group: EDGE
+        url: "https://gatus.nikolov.fyi/health"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_HOMEPAGE
+        group: APPS
+        url: "https://homepage.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_GATUS
+        group: APPS
+        url: "https://gatus.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_BESZEL
+        group: APPS
+        url: "https://beszel.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_DOZZLE
+        group: APPS
+        url: "https://dozzle.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_PAPERLESS
+        group: APPS
+        url: "https://paperless.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_NEXTCLOUD
+        group: APPS
+        url: "https://nextcloud.nikolov.fyi/status.php"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+        alerts:
+          - type: ntfy
+
+      - name: APP_TESLAMATE
+        group: APPS
+        url: "https://teslamate.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_GRAFANA
+        group: APPS
+        url: "https://teslamate-grafana.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_KARAKEEP
+        group: APPS
+        url: "https://karakeep.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_STIRLING_PDF
+        group: APPS
+        url: "https://pdf.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_ACTUAL
+        group: APPS
+        url: "https://actual.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_OPENWEBUI
+        group: APPS
+        url: "https://llm.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_IT_TOOLS
+        group: APPS
+        url: "https://it-tools.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_LIBRESPEED
+        group: APPS
+        url: "https://speedtest.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_VIKUNJA
+        group: APPS
+        url: "https://task.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_TRAINING
+        group: APPS
+        url: "https://training.nikolov.fyi/health"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_DOCS
+        group: APPS
+        url: "https://docs.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_FORGEJO
+        group: APPS
+        url: "https://forge.nikolov.fyi/api/healthz"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+        alerts:
+          - type: ntfy
+
+      - name: APP_DEFECTDOJO
+        group: APPS
+        url: "https://defectdojo.nikolov.fyi/login?next=/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: APP_IMMICH
+        group: APPS
+        url: "https://immich.nikolov.fyi/api/server/ping"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+        alerts:
+          - type: ntfy
+
+      - name: APP_SEARXNG
+        group: APPS
+        url: "https://searxng-lan.nikolov.fyi/"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: EXTERNAL_PBS
+        group: EXTERNAL
+        url: "https://pbs.nikolov.fyi/"
+        interval: 5m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
+      - name: EXTERNAL_UNRAID
+        group: EXTERNAL
+        url: "https://unraid.nikolov.fyi/"
+        interval: 5m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
