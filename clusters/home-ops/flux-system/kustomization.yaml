@@ -12,4 +12,5 @@ resources:
   - paperless.yaml
   - actual.yaml
   - openwebui.yaml
+  - docs.yaml
   - flux-system.yaml
