@@ -12,4 +12,11 @@ resources:
   - paperless.yaml
   - actual.yaml
   - openwebui.yaml
+  - docs.yaml
+  - gatus.yaml
+  - ha-mcp.yaml
+  - homepage.yaml
+  - searxng.yaml
+  - training.yaml
+  - vikunja.yaml
   - flux-system.yaml

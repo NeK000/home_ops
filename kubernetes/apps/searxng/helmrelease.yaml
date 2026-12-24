@@ -1,0 +1,109 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: searxng
+  namespace: searxng
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    global:
+      createDefaultServiceAccount: false
+    defaultPodOptions:
+      automountServiceAccountToken: false
+    controllers:
+      main:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: searxng/searxng
+              tag: 2026.12.12-24d2ed53d
+              pullPolicy: IfNotPresent
+            env:
+              TZ: Europe/Copenhagen
+              SEARXNG_BASE_URL: http://searxng:8088/
+              GRANIAN_PORT: "8088"
+            ports:
+              - name: http
+                containerPort: 8088
+            probes:
+              readiness:
+                enabled: true
+                type: HTTP
+                port: http
+                path: /
+                spec:
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+              liveness:
+                enabled: true
+                type: HTTP
+                port: http
+                path: /
+                spec:
+                  initialDelaySeconds: 20
+                  periodSeconds: 30
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    service:
+      main:
+        ports:
+          http:
+            port: 8088
+    route:
+      main:
+        hostnames:
+          - searxng-lan.nikolov.fyi
+        parentRefs:
+          - group: gateway.networking.k8s.io
+            kind: Gateway
+            name: envoy-internal
+            namespace: network
+            sectionName: https
+      redirect:
+        hostnames:
+          - searxng-lan.nikolov.fyi
+        parentRefs:
+          - group: gateway.networking.k8s.io
+            kind: Gateway
+            name: envoy-internal
+            namespace: network
+            sectionName: http
+        rules:
+          - filters:
+              - type: RequestRedirect
+                requestRedirect:
+                  scheme: https
+                  statusCode: 301
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+    persistence:
+      config:
+        type: secret
+        name: searxng-config
+        globalMounts:
+          - path: /etc/searxng
+            readOnly: true
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /var/cache/searxng

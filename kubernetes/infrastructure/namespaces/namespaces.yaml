@@ -68,3 +68,38 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: openwebui
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: docs
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gatus
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ha-mcp
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: homepage
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: searxng
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: training
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vikunja
