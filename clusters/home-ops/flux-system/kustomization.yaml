@@ -19,4 +19,5 @@ resources:
   - searxng.yaml
   - training.yaml
   - vikunja.yaml
+  - teslamate.yaml
   - flux-system.yaml
