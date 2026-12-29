@@ -4,8 +4,8 @@
 
 ![License](https://img.shields.io/github/license/NeK000/home_ops?color=blue&style=flat-square&v=1)
 ![GitHub last commit](https://img.shields.io/github/last-commit/NeK000/home_ops?style=flat-square&v=1)
-![Kubernetes](https://img.shields.io/badge/k8s--blue?style=flat-square)
-![Talos](https://img.shields.io/badge/talos--orange?style=flat-square)
+![Kubernetes](https://img.shields.io/badge/kubernetes-v1.37.4-326CE5?style=flat-square&logo=kubernetes&logoColor=white)
+![Talos](https://img.shields.io/badge/talos-v1.14.8-FD4F00?style=flat-square)
 
 </div>
 
