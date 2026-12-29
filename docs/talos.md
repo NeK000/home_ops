@@ -22,9 +22,8 @@ changes, the ID changes, and both the patch and any reinstall must use the new i
 
 Kernel arguments include IOMMU passthrough (`intel_iommu=on`, `iommu=pt`, `mitigations=off`,
 `init_on_alloc=0`, `init_on_free=0`, `security=none`, `net.ifnames=0`,
-`talos.auditd.disabled=1`). These trade hardening for performance on a home lab box — they are a
-deliberate choice, not an oversight, and they mean this machine should never be exposed to the
-internet.
+`talos.auditd.disabled=1`). These trade hardening for performance on a home lab box — a deliberate
+choice, not an oversight.
 
 ## Machine patch
 

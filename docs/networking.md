@@ -39,9 +39,8 @@ Plus a redirect route on the `http` listener that 301s every name to HTTPS. Some
 `speedtest.nikolov.fyi` (LibreSpeed), `pdf.nikolov.fyi` (Stirling PDF), `monitoring.nikolov.fyi`
 (Grafana), and two LAN-only names — `searxng-lan.nikolov.fyi` and `ha-mcp-lan.nikolov.fyi`.
 
-DNS is authoritative in Cloudflare for `nikolov.fyi` but every record resolves to a LAN address;
-cert-manager only uses Cloudflare for the DNS-01 challenge. Nothing is published to the internet:
-no tunnel, no public gateway, no port forward.
+DNS lives outside this repository — the wildcard certificate only relies on Cloudflare for the
+DNS-01 challenge; the records themselves are managed in UniFi and Cloudflare.
 
 ## TLS
 

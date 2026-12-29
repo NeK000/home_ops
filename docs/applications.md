@@ -43,9 +43,9 @@ running `php occ` maintenance as the `www-data` user. Probes are `exec` based ra
 because the app refuses requests on the pod IP (`trusted_hosts`). Redis is the local cache and file
 lock backend; the database is CNPG.
 
-**Open WebUI + Ollama** — two containers, one namespace. Ollama is exposed on `ollama.nikolov.fyi`
-separately from the UI, and `pub-llm.nikolov.fyi` is a second front door for the UI. Model weights
-live in `ollama-cloud-data`; check free space before pulling a new model.
+**Open WebUI + Ollama** — two containers, one namespace. Ollama has its own hostname,
+`ollama.nikolov.fyi`, separate from the UI. Model weights live in `ollama-cloud-data`; check free
+space before pulling a new model.
 
 **Paperless-ngx** — the widest app: web (8000), Tika (9998) for text extraction, Gotenberg (3000)
 for Office→PDF, Redis as Celery broker. Document volumes are split on purpose: `-data` (index),
