@@ -99,8 +99,9 @@ flowchart LR
 - Charts come from `HelmRepository` or `OCIRepository`; app-template is pulled as an OCI artifact
   and pinned by tag. HelmReleases install with unlimited retries and roll back after 3 failed
   upgrades.
-- There is **no CI and no dependency bot**: image tags and chart versions are pinned in Git and
-  bumped by hand in a PR.
+- There is **no CI**: image tags and chart versions are pinned in Git, and Renovate opens a PR when
+  a pinned version has a newer release. Nothing is automerged — every bump is reviewed and merged by
+  hand.
 
 ## 📱 Applications
 
@@ -218,7 +219,8 @@ The README is the front door; the detail lives in [`docs/`](docs/index.md):
 
 - Single node — no control-plane or storage redundancy; every restart is an outage.
 - No CI: manifests are only validated by Flux applying them.
-- No Renovate/Dependabot — chart and image bumps are manual and easy to fall behind on.
+- Renovate runs from a GitHub Action and opens PRs, but nothing gates a PR — a bad bump is only
+  caught by reading the diff.
 - The `docs` site is served from a PVC filled by hand; nothing in this repo builds or updates it.
 - The Gatus config still carries comments describing the pre-Kubernetes host/VM topology.
 - Logical database backups (pg_dump/Barman) are missing for all three CloudNativePG clusters.
