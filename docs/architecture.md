@@ -3,44 +3,14 @@
 One physical machine runs everything. Talos boots it, Cilium gives it a network, Longhorn gives it
 disks, and Flux walks the Git repository into it.
 
-```mermaid
-flowchart TB
-    subgraph freyja["freyja — 10.50.10.162 · 8 cores · 32 GiB"]
-        subgraph talos["Talos Linux v1.14.8"]
-            API["kube-apiserver v1.37.4
-single control-plane"]
-            subgraph net["kube-system"]
-                CIL["Cilium v1.20.5
-eBPF · kube-proxy replacement · LB IPAM"]
-            end
-            subgraph plat["platform namespaces"]
-                ESO["external-secrets v3.0.0
-← Doppler"]
-                CM["cert-manager v1.22.0
-← Let's Encrypt via Cloudflare"]
-                EG["envoy-gateway v1.10.1
-VIP 10.50.10.60"]
-                LH["longhorn v1.13.1
-500 GB NVMe"]
-                CNPG["cloudnative-pg
-PostgreSQL 18"]
-                MON["kube-prometheus-stack 96.8.1"]
-            end
-            subgraph apps["application namespaces"]
-                A1["actual · karakeep · nextcloud"]
-                A2["openwebui · paperless · searxng"]
-                A3["teslamate · vikunja · homepage"]
-                A4["gatus · ha-mcp · training · docs · tools"]
-            end
-        end
-    end
-    GIT[("GitHub
-NeK000/home_ops")] -->|poll 1m| FLUX["Flux controllers"]
-    FLUX --> API
-    LH -->|S3 via rclone| PCLOUD[("pCloud
-encrypted remote")]
-    EG --> LAN["LAN 10.50.10.0/24"]
-    apps --> EG
+![Architecture of the freyja cluster](img/architecture.svg)
+
+The diagram is a committed SVG; its Mermaid source is
+[`diagrams/architecture.mmd`](diagrams/architecture.mmd). Regenerate it after changing the source:
+
+```sh
+npx @mermaid-js/mermaid-cli@11 -i docs/diagrams/architecture.mmd \
+  -o docs/img/architecture.svg -c <(echo '{"flowchart":{"htmlLabels":false}}') -b "#ffffff"
 ```
 
 ## Component inventory

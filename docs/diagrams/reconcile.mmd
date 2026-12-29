@@ -1,0 +1,8 @@
+flowchart LR
+    PR[Pull request to main] --> GIT[GitHub: NeK000/home_ops]
+    GIT --> SRC[Flux GitRepository<br/>polls every 1m]
+    SRC --> ROOT[Kustomization flux-system<br/>./clusters/home-ops/flux-system]
+    ROOT --> CIL[Cilium]
+    ROOT --> INF[infrastructure]
+    INF --> APPS[app Kustomizations<br/>monitoring, tools, nextcloud, ...]
+    APPS --> HR[HelmRelease / plain manifests]

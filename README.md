@@ -81,16 +81,9 @@ NetworkPolicies).
 
 ## 🔄 How a change reaches the cluster
 
-```mermaid
-flowchart LR
-    PR[Pull request to main] --> GIT[GitHub: NeK000/home_ops]
-    GIT --> SRC[Flux GitRepository<br/>polls every 1m]
-    SRC --> ROOT[Kustomization flux-system<br/>./clusters/home-ops/flux-system]
-    ROOT --> CIL[Cilium]
-    ROOT --> INF[infrastructure]
-    INF --> APPS[app Kustomizations<br/>monitoring, tools, nextcloud, ...]
-    APPS --> HR[HelmRelease / plain manifests]
-```
+![Flux reconciliation flow](docs/img/reconcile.svg)
+
+_Committed SVG; source in [`docs/diagrams/reconcile.mmd`](docs/diagrams/reconcile.mmd)._
 
 - Every app directory is its own Flux `Kustomization` (10m interval, `prune: true`, `wait: true`),
   wired up in `clusters/home-ops/flux-system/kustomization.yaml`.
