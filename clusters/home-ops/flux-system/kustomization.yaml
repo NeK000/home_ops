@@ -20,4 +20,5 @@ resources:
   - training.yaml
   - vikunja.yaml
   - teslamate.yaml
+  - nextcloud.yaml
   - flux-system.yaml
