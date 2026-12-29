@@ -59,20 +59,36 @@ spec:
             probes:
               readiness:
                 enabled: true
-                type: HTTP
-                port: http
-                path: /status.php
+                custom: true
                 spec:
+                  exec:
+                    command:
+                      - curl
+                      - -fsS
+                      - -o
+                      - /dev/null
+                      - -H
+                      - "Host: nextcloud.nikolov.fyi"
+                      - http://127.0.0.1/status.php
                   initialDelaySeconds: 20
                   periodSeconds: 10
+                  timeoutSeconds: 5
               liveness:
                 enabled: true
-                type: HTTP
-                port: http
-                path: /status.php
+                custom: true
                 spec:
+                  exec:
+                    command:
+                      - curl
+                      - -fsS
+                      - -o
+                      - /dev/null
+                      - -H
+                      - "Host: nextcloud.nikolov.fyi"
+                      - http://127.0.0.1/status.php
                   initialDelaySeconds: 60
                   periodSeconds: 30
+                  timeoutSeconds: 5
             resources:
               requests:
                 cpu: 100m
