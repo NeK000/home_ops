@@ -1,0 +1,109 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["flux", "helm-values", "kubernetes", "custom.regex", "github-actions"],
+  "timezone": "Europe/Copenhagen",
+  "schedule": ["* 0-5 * * 1-5"],
+  "dependencyDashboard": true,
+  "automerge": false,
+  "separateMajorMinor": true,
+  "rebaseWhen": "conflicted",
+  "kubernetes": {
+    "managerFilePatterns": ["/(^|/)kubernetes/.+\\.ya?ml$/"]
+  },
+  "helm-values": {
+    "managerFilePatterns": ["/(^|/)kubernetes/apps/.+/helmrelease\\.yaml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Do not bump apiVersion/kind pairs — the kubernetes-api datasource is noise here",
+      "matchDatasources": ["kubernetes-api"],
+      "enabled": false
+    },
+    {
+      "description": "Training image lives in the local Forgejo registry; GitHub runners cannot look it up",
+      "matchDepNames": ["forgejo-lan.nikolov.fyi/ninik/training"],
+      "enabled": false
+    },
+    {
+      "description": "Registries for the Helm charts referenced by Flux HelmRepository sources",
+      "matchDatasources": ["helm"],
+      "registryUrls": [
+        "https://prometheus-community.github.io/helm-charts",
+        "https://charts.jetstack.io",
+        "https://charts.external-secrets.io",
+        "https://charts.longhorn.io"
+      ]
+    },
+    {
+      "description": "Platform components: one PR each, never automerged, slower track",
+      "matchDepNames": [
+        "fluxcd/flux2",
+        "quay.io/cilium/charts/cilium",
+        "longhorn",
+        "ghcr.io/cloudnative-pg/charts/cloudnative-pg",
+        "mirror.gcr.io/envoyproxy/gateway-helm",
+        "ghcr.io/bjw-s-labs/helm/app-template",
+        "cert-manager",
+        "external-secrets",
+        "kube-prometheus-stack"
+      ],
+      "minimumReleaseAge": "7 days",
+      "automerge": false
+    },
+    {
+      "description": "Patch updates batched, held back three days",
+      "matchUpdateTypes": ["patch", "digest"],
+      "minimumReleaseAge": "3 days",
+      "groupName": "patch updates"
+    },
+    {
+      "description": "Minor updates batched, held back a week",
+      "matchUpdateTypes": ["minor"],
+      "minimumReleaseAge": "7 days",
+      "groupName": "minor updates"
+    },
+    {
+      "description": "Major updates stand alone and wait for review",
+      "matchUpdateTypes": ["major"]
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Flux OCIRepository chart tags (app-template, cilium, cloudnative-pg, envoy-gateway)",
+      "managerFilePatterns": ["/(^|/)kubernetes/.+/ocirepository\\.yaml$/"],
+      "matchStrings": [
+        "tag:\\s*\"?(?<currentValue>[^\"\\s]+)\"?\\s*\\n[\\s\\S]*?url:\\s*oci://(?<packageName>[^\\s]+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Flux HelmRelease chart versions pulled from HelmRepository sources",
+      "managerFilePatterns": ["/(^|/)kubernetes/.+/helmrelease\\.yaml$/"],
+      "matchStrings": [
+        "chart:\\s*(?<depName>[^\\s\\n]+)\\s*\\n\\s*version:\\s*\"?(?<currentValue>[0-9][^\"\\s]*)\"?"
+      ],
+      "datasourceTemplate": "helm"
+    },
+    {
+      "customType": "regex",
+      "description": "CloudNativePG cluster images (postgres pins)",
+      "managerFilePatterns": ["/(^|/)kubernetes/.+/cluster-postgres\\.yaml$/"],
+      "matchStrings": [
+        "imageName:\\s*(?<depName>[^\\s:]+):(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Talos factory installer image pinned in the machine patch",
+      "managerFilePatterns": ["/(^|/)talos/patches/.+\\.yaml$/"],
+      "matchStrings": [
+        "image:\\s*(?<depName>factory\\.talos\\.dev/[^\\s:]+):(?<currentValue>v[0-9][^\\s]*)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

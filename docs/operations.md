@@ -91,12 +91,37 @@ PATH=… bash talos/scripts/restore-longhorn.sh      # prints the plan, changes 
 | Nextcloud login "untrusted domain" | `trusted_domains` in the app config vs the hostname used |
 | Prometheus evictions | 25 GiB PVC with `retentionSize: 20GB`; reduce retention or grow the volume |
 
+## Dependency updates (Renovate)
+
+Renovate runs as a scheduled GitHub Action (`.github/workflows/renovate.yml`, weekdays 03:00 UTC) and
+opens PRs against `main`; nothing is automerged. Its rules live in `renovate.json5`:
+
+| Rule | Effect |
+| --- | --- |
+| patch/digest | batched into one "patch updates" PR, only for releases older than 3 days |
+| minor | batched into "minor updates", releases older than 7 days |
+| major | one PR each, no batching, no delay |
+| platform components (Cilium, Longhorn, CNPG, Envoy Gateway, app-template, cert-manager, external-secrets, kube-prometheus-stack, Flux) | one PR each, 7-day delay, never automerged |
+| `kubernetes-api` datasource | disabled — `apiVersion` bumps are noise |
+| `forgejo-lan.nikolov.fyi/ninik/training` | disabled — private registry, unreachable from a GitHub runner |
+
+What Renovate can see: container images in `helmrelease.yaml` values and plain `Deployment`s, the
+`imageName` of each CNPG cluster, the chart versions behind `HelmRepository` sources, the
+`OCIRepository` tags (app-template, Cilium, CNPG, Envoy Gateway), the Flux version in
+`gotk-components.yaml`, and the pinned Talos installer image.
+
+What it cannot see: the Talos/Kubernetes version actually running on the node (that lives in the
+machine, not in a manifest) — check `kubectl get node freyja` for that.
+
+To trigger it early: Actions → Renovate → Run workflow. The dependency dashboard issue lists every
+pending update, including ones the schedule is holding back.
+
 ## Updating an image or chart
 
-1. Change the pinned tag/version in the app directory (image tag, `chart.spec.version`, or the
-   OCIRepository tag for app-template/Cilium/CNPG).
-2. Open a PR, read the diff, merge.
-3. Watch `kubectl -n flux-system get kustomization <app>` and the app's pods.
+1. Usually Renovate has already opened the PR. Otherwise change the pinned tag/version in the app
+   directory (image tag, `chart.spec.version`, or the OCIRepository tag for app-template/Cilium/CNPG).
+2. Read the diff — the whole review is "does this version touch anything we rely on".
+3. Merge and watch `kubectl -n flux-system get kustomization <app>` and the app's pods.
 4. Platform components (Cilium, Longhorn, CloudNativePG, Envoy Gateway, cert-manager, Flux itself)
    are worth doing one at a time, with a working `talosctl` and a fresh Longhorn backup in hand.
 
