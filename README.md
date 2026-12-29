@@ -54,8 +54,8 @@ trade-off, and it is why the backup section below exists.
 - Each app publishes an `HttpRoute` on that gateway with two hostnames — `<app>.nikolov.fyi` and
   `<app>-lan.nikolov.fyi` — plus a companion route that 301-redirects HTTP to HTTPS.
 - TLS is one wildcard certificate (`wildcard-nikolov-fyi`) issued over DNS-01 through Cloudflare.
-- **Nothing in this cluster is exposed to the internet.** There is no tunnel, no public gateway and
-  no port forward in the configuration; all hostnames resolve to a LAN address.
+- Ingress for the cluster is the internal VIP; how a `nikolov.fyi` name is published beyond the LAN
+  is decided outside this repository.
 
 ## 📂 Repo layout
 
