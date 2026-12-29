@@ -186,6 +186,21 @@ not the upgrade process.
    printed plan against `kubectl get backups.longhorn.io -n longhorn-system`).
 4. PVCs re-bind to the restored volumes and the workloads that were waiting on them start.
 
+## 📚 Documentation
+
+The README is the front door; the detail lives in [`docs/`](docs/index.md):
+
+| Page | Contents |
+| --- | --- |
+| [Architecture](docs/architecture.md) | component map, versions, reconciliation flow, namespaces |
+| [Networking](docs/networking.md) | address plan, gateway, hostname convention, TLS, failure modes |
+| [Storage and backups](docs/storage-and-backups.md) | Longhorn, the rclone/pCloud backup chain, restore script |
+| [Secrets](docs/secrets.md) | Doppler → ExternalSecret flow, adding and rotating secrets |
+| [Applications](docs/applications.md) | every app: images, ports, storage, databases, hostnames |
+| [Adding an application](docs/adding-an-application.md) | the eight-step recipe and a HelmRelease skeleton |
+| [Operations](docs/operations.md) | routine checks, forced reconciles, restarts, troubleshooting |
+| [Talos](docs/talos.md) | schematic, machine patch, upgrades, reinstalls |
+
 ## 🧭 Conventions
 
 - Conventional Commits (`feat(app): ...`, `fix(app): ...`), one logical change per commit.
@@ -196,8 +211,8 @@ not the upgrade process.
 - One namespace per app, defined centrally in `kubernetes/infrastructure/namespaces/namespaces.yaml`
   — plus `cnpg-system` and `cilium-secrets` created by their operators.
 - Secrets only ever arrive as `ExternalSecret`; a literal `stringData` in a manifest is a bug.
-- No docs directories, no generated manifests: the repository is the documentation's source of
-  truth and the README is the front door.
+- Hand-written manifests only: no generated Helm output, no vendored charts, no kustomize plugins.
+  The repository is the source of truth and the README is the front door.
 
 ## 🧹 Known gaps
 
