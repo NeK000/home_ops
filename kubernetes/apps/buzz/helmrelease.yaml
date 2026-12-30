@@ -1,0 +1,52 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: buzz
+  namespace: buzz
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: buzz
+    namespace: buzz
+  install:
+    disableSchemaValidation: true
+    remediation:
+      retries: -1
+  upgrade:
+    disableSchemaValidation: true
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    relayUrl: wss://buzz-lan.nikolov.fyi
+    ownerPubkey: "8dbc79ba71d9f693091faaaf38f973e6d7f9dfa2e4d995713612b5b09df6b7d4"
+    replicaCount: 1
+    image:
+      digest: sha256:72a37a8cd7953e9ff819f4ba8f2765c9cd75496222ae8efcb818d3f8706c612b
+    secrets:
+      existingSecret: buzz-app
+    pairingRelay:
+      enabled: true
+      url: wss://buzz-pairing.nikolov.fyi
+    relay:
+      corsOrigins:
+        - https://buzz-lan.nikolov.fyi
+    s3:
+      endpoint: http://buzz-minio:9000
+      bucket: buzz-media
+      region: us-east-1
+      addressingStyle: path
+    git:
+      maxPackBytes: "524288000"
+      packCacheMaxBytes: "5368709120"
+    persistence:
+      git:
+        enabled: true
+        storageClass: longhorn
+    httproute:
+      enabled: false
+    podDisruptionBudget:
+      enabled: false

@@ -21,7 +21,20 @@ spec:
         - name: redis
           image: redis:7-alpine
           imagePullPolicy: IfNotPresent
-          args: ["redis-server", "--save", "", "--appendonly", "no"]
+          command: ["sh", "-c"]
+          args:
+            - exec redis-server --save '' --appendonly no --requirepass "$REDIS_PASSWORD"
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: buzz-app
+                  key: BUZZ_REDIS_PASSWORD
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: buzz-app
+                  key: BUZZ_REDIS_PASSWORD
           ports:
             - name: redis
               containerPort: 6379
