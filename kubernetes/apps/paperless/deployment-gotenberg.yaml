@@ -17,7 +17,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: gotenberg
-          image: gotenberg/gotenberg:9.13
+          image: gotenberg/gotenberg:9.16
           imagePullPolicy: IfNotPresent
           args:
             - gotenberg

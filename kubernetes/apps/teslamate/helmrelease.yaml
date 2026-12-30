@@ -35,7 +35,7 @@ spec:
           app:
             image:
               repository: teslamate/teslamate
-              tag: 4.5.0
+              tag: 4.6.0
               pullPolicy: IfNotPresent
             env:
               TZ: Europe/Copenhagen
@@ -114,7 +114,7 @@ spec:
           app:
             image:
               repository: teslamate/grafana
-              tag: 4.5.0
+              tag: 4.6.0
               pullPolicy: IfNotPresent
             env:
               TZ: Europe/Copenhagen
