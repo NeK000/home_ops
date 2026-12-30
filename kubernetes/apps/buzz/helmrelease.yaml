@@ -28,6 +28,9 @@ spec:
       digest: sha256:72a37a8cd7953e9ff819f4ba8f2765c9cd75496222ae8efcb818d3f8706c612b
     secrets:
       existingSecret: buzz-app
+    pairingRelay:
+      enabled: true
+      url: wss://buzz-pairing.nikolov.fyi
     relay:
       corsOrigins:
         - https://buzz-lan.nikolov.fyi
