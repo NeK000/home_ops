@@ -11,6 +11,7 @@ resources:
   - karakeep.yaml
   - paperless.yaml
   - actual.yaml
+  - buzz.yaml
   - openwebui.yaml
   - docs.yaml
   - gatus.yaml
