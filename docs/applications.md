@@ -24,7 +24,6 @@ One namespace per app, one Flux Kustomization per app, one directory per app. Tw
 | ha-mcp | `ha-mcp` | `homeassistant-ai/ha-mcp:9.5.0` | 8086 | `ha-mcp-data` 1 GiB | — |
 | Training | `training` | `forgejo-lan.nikolov.fyi/ninik/training:v1` | 8097 | `training-data` 1 GiB | — |
 | Buzz relay | `buzz` | `ghcr.io/block/buzz` | 3000, 5000 (pairing) | `buzz-git` (Longhorn), `buzz-minio-data`, postgres 10 GiB | CNPG `buzz-postgres` |
-| Buzz web | `buzz` | `forgejo-lan.nikolov.fyi/ninik/buzz-web:1.0.23` | 8080 | — | — |
 | Docs | `docs` | `nginx:1.31-alpine` | 80 | `docs-data` 1 GiB (read-only mount) | — |
 | it-tools | `tools` | `corentinth/it-tools:2024.10.22` | 80 | — | — |
 | LibreSpeed | `tools` | `linuxserver/librespeed:v6.3.3` | 80 | `librespeed-config` 1 GiB | SQLite (optional) |
@@ -70,14 +69,11 @@ Updating it means pushing a tag and bumping `images.tag` in the HelmRelease.
 **Docs** — plain nginx serving whatever sits in the `docs-data` PVC (currently a pre-built static
 site). Nothing in this repo writes that volume; it is filled by hand from outside the cluster.
 
-**Buzz** — two pieces in one namespace. The relay (`buzz`) is the self-hosted Block Buzz relay:
-CNPG Postgres, a MinIO bucket for media, Redis, and a Longhorn volume for git state; membership is
-enforced, so a new member needs the owner to grant the key. The web client (`buzz-web`) is the
-browser build of `block/buzz-app` — upstream ships desktop binaries only, so `image/` in the app
-directory builds the SPA and serves it from nginx on port 8080. Its hostname must be listed in the
-relay's `relay.corsOrigins`, and the relay URL is compiled into the bundle as the default community.
-The browser client cannot keep its key in an OS keychain and cannot run local agent harnesses; that
-is desktop-only.
+**Buzz** — the self-hosted Block Buzz relay: CNPG Postgres, a MinIO bucket for media, Redis, and a
+Longhorn volume for git state. Membership is enforced, so a new member needs the owner to grant the
+key. Clients are the desktop app (Tauri, holds the identity key in the OS keychain) and the mobile
+app; there is no usable browser client, because `block/buzz-app` gets its identity from the native
+shell (`invoke()` into Rust) and the web build only runs as a development viewer.
 
 **Tools** — it-tools and LibreSpeed are stateless; Stirling PDF keeps `configs/` on a PVC and takes
 its admin password from an ExternalSecret.
@@ -97,7 +93,7 @@ non-obvious ones:
 | TeslaMate Grafana | `teslamate-grafana.nikolov.fyi`, `teslamate-grafana-lan.nikolov.fyi` |
 | SearXNG | `searxng-lan.nikolov.fyi` only |
 | ha-mcp | `ha-mcp-lan.nikolov.fyi` only |
-| Buzz | relay `buzz-lan.nikolov.fyi`, pairing `buzz-pairing.nikolov.fyi`, web client `buzz-web-lan.nikolov.fyi` |
+| Buzz | relay `buzz-lan.nikolov.fyi`, pairing `buzz-pairing.nikolov.fyi` |
 
 ## Adding, changing, removing
 

@@ -34,7 +34,6 @@ spec:
     relay:
       corsOrigins:
         - https://buzz-lan.nikolov.fyi
-        - https://buzz-web-lan.nikolov.fyi
     s3:
       endpoint: http://buzz-minio:9000
       bucket: buzz-media
