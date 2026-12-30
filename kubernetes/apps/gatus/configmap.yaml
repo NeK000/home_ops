@@ -200,15 +200,6 @@ data:
         alerts:
           - type: ntfy
 
-      - name: APP_BUZZ_WEB
-        group: APPS
-        url: "https://buzz-web-lan.nikolov.fyi/"
-        interval: 1m
-        conditions:
-          - "[STATUS] < 400"
-        alerts:
-          - type: ntfy
-
       - name: APP_DOCS
         group: APPS
         url: "https://docs.nikolov.fyi/"
