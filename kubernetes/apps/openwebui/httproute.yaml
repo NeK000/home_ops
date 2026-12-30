@@ -7,6 +7,7 @@ spec:
   hostnames:
     - llm.nikolov.fyi
     - llm-lan.nikolov.fyi
+    - pub-llm.nikolov.fyi
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
@@ -33,6 +34,7 @@ spec:
   hostnames:
     - llm.nikolov.fyi
     - llm-lan.nikolov.fyi
+    - pub-llm.nikolov.fyi
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
