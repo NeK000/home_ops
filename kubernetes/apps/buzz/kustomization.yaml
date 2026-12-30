@@ -4,6 +4,7 @@ resources:
   - externalsecret.yaml
   - cluster-postgres.yaml
   - deployment-redis.yaml
-  - rustfs.yaml
-  - deployment-relay.yaml
+  - minio.yaml
+  - ocirepository.yaml
+  - helmrelease.yaml
   - httproute.yaml

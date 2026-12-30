@@ -16,8 +16,8 @@ spec:
     - backendRefs:
         - group: ""
           kind: Service
-          name: buzz-relay
-          port: 8080
+          name: buzz
+          port: 3000
       matches:
         - path:
             type: PathPrefix
