@@ -46,14 +46,18 @@ spec:
               BASE_URL: https://mealie-lan.nikolov.fyi
               ALLOW_SIGNUP: "false"
               DB_ENGINE: postgres
-              POSTGRES_USER: mealie
+              POSTGRES_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: mealie-postgres-app
+                    key: username
               POSTGRES_DB: mealie
               POSTGRES_SERVER: mealie-postgres-rw
               POSTGRES_PORT: "5432"
               POSTGRES_PASSWORD:
                 valueFrom:
                   secretKeyRef:
-                    name: mealie-db
+                    name: mealie-postgres-app
                     key: password
             ports:
               - name: http

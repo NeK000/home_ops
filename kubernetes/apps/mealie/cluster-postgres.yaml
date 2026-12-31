@@ -25,4 +25,4 @@ spec:
       owner: mealie
       encoding: UTF8
       secret:
-        name: mealie-db
+        name: mealie-postgres-app
