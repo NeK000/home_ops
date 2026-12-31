@@ -7,6 +7,7 @@ spec:
   interval: 10m
   path: ./kubernetes/apps/mealie
   prune: true
+  targetNamespace: mealie
   dependsOn:
     - name: infrastructure
   sourceRef:
