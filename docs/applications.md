@@ -73,8 +73,17 @@ site). Nothing in this repo writes that volume; it is filled by hand from outsid
 **Mealie** — recipe manager and meal planner, LAN-only on `mealie-lan.nikolov.fyi`. Recipes, meal
 plans and shopping lists live in CNPG `mealie-postgres`; uploads and the app's own data directory on
 `mealie-data`. `BASE_URL` must keep pointing at the LAN hostname or share links and frontend API calls
-break. Mealie's API (`/api/recipes`, `/api/households/mealplans`, `/api/households/shopping/lists`) is
-what the kitchen agent writes to, using a long-lived API token from the user profile page.
+break. The database credential comes from Doppler `MEALIE_PG_PASS`, materialised by the ExternalSecret
+as the `mealie-postgres-app` secret that CNPG bootstraps the cluster owner from; nothing secret is in
+Git. `ALLOW_SIGNUP=false`, so the first account is the admin Mealie seeds on an empty database
+(`changeme@example.com`) — log in, change the password, then create the non-admin `ratatouille` user in
+the default household for the kitchen agent. That agent is the Hermes profile `ratatouille` on `thor`;
+it reads the token as `MEALIE_API_TOKEN` from `/home/cluster/.hermes/profiles/ratatouille/.env` (listed
+in `terminal.env_passthrough`, because Hermes strips `*TOKEN*` variables from child shells otherwise),
+and the same value lives in Doppler `home-ops/prd` as `MEALIE_API_TOKEN`. Mint the token in Mealie under
+user settings → API tokens, and revoke it there if the agent's access needs to end. Mealie's API
+(`/api/recipes`, `/api/households/mealplans`, `/api/households/shopping/lists`) is what the agent writes
+to; writes are attributable to the `ratatouille` user.
 
 **Buzz** — the self-hosted Block Buzz relay: CNPG Postgres, a MinIO bucket for media, Redis, and a
 Longhorn volume for git state. Membership is enforced, so a new member needs the owner to grant the
