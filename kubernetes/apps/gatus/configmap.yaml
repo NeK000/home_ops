@@ -56,6 +56,15 @@ data:
         alerts:
           - type: ntfy
 
+      - name: APP_MEALIE
+        group: APPS
+        url: "https://mealie-lan.nikolov.fyi/api/app/about"
+        interval: 1m
+        conditions:
+          - "[STATUS] < 400"
+        alerts:
+          - type: ntfy
+
       - name: APP_HOMEPAGE
         group: APPS
         url: "https://homepage.nikolov.fyi/"
