@@ -23,6 +23,7 @@ One namespace per app, one Flux Kustomization per app, one directory per app. Tw
 | Gatus | `gatus` | `twinproduction/gatus:v5.38.0` | 8080 | `gatus-data` 1 GiB | SQLite |
 | ha-mcp | `ha-mcp` | `homeassistant-ai/ha-mcp:9.5.0` | 8086 | `ha-mcp-data` 1 GiB | — |
 | Training | `training` | `forgejo-lan.nikolov.fyi/ninik/training:v1` | 8097 | `training-data` 1 GiB | — |
+| Mealie | `mealie` | `ghcr.io/mealie-recipes/mealie:v3.33.0` | 9000 | `mealie-data` 5 GiB, postgres 10 GiB | CNPG `mealie-postgres` |
 | Buzz relay | `buzz` | `ghcr.io/block/buzz` | 3000, 5000 (pairing) | `buzz-git` (Longhorn), `buzz-minio-data`, postgres 10 GiB | CNPG `buzz-postgres` |
 | Docs | `docs` | `nginx:1.31-alpine` | 80 | `docs-data` 1 GiB (read-only mount) | — |
 | it-tools | `tools` | `corentinth/it-tools:2024.10.22` | 80 | — | — |
@@ -68,6 +69,21 @@ Updating it means pushing a tag and bumping `images.tag` in the HelmRelease.
 
 **Docs** — plain nginx serving whatever sits in the `docs-data` PVC (currently a pre-built static
 site). Nothing in this repo writes that volume; it is filled by hand from outside the cluster.
+
+**Mealie** — recipe manager and meal planner, LAN-only on `mealie-lan.nikolov.fyi`. Recipes, meal
+plans and shopping lists live in CNPG `mealie-postgres`; uploads and the app's own data directory on
+`mealie-data`. `BASE_URL` must keep pointing at the LAN hostname or share links and frontend API calls
+break. The database credential comes from Doppler `MEALIE_PG_PASS`, materialised by the ExternalSecret
+as the `mealie-postgres-app` secret that CNPG bootstraps the cluster owner from; nothing secret is in
+Git. `ALLOW_SIGNUP=false`, so the first account is the admin Mealie seeds on an empty database
+(`changeme@example.com`) — log in, change the password, then create the non-admin `ratatouille` user in
+the default household for the kitchen agent. That agent is the Hermes profile `ratatouille` on `thor`;
+it reads the token as `MEALIE_API_TOKEN` from `/home/cluster/.hermes/profiles/ratatouille/.env` (listed
+in `terminal.env_passthrough`, because Hermes strips `*TOKEN*` variables from child shells otherwise),
+and the same value lives in Doppler `home-ops/prd` as `MEALIE_API_TOKEN`. Mint the token in Mealie under
+user settings → API tokens, and revoke it there if the agent's access needs to end. Mealie's API
+(`/api/recipes`, `/api/households/mealplans`, `/api/households/shopping/lists`) is what the agent writes
+to; writes are attributable to the `ratatouille` user.
 
 **Buzz** — the self-hosted Block Buzz relay: CNPG Postgres, a MinIO bucket for media, Redis, and a
 Longhorn volume for git state. Membership is enforced, so a new member needs the owner to grant the

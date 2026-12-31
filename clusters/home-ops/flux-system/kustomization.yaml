@@ -22,4 +22,5 @@ resources:
   - vikunja.yaml
   - teslamate.yaml
   - nextcloud.yaml
+  - mealie.yaml
   - flux-system.yaml
