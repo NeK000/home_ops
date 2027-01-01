@@ -88,8 +88,24 @@ to; writes are attributable to the `ratatouille` user.
 **Buzz** — the self-hosted Block Buzz relay: CNPG Postgres, a MinIO bucket for media, Redis, and a
 Longhorn volume for git state. Membership is enforced, so a new member needs the owner to grant the
 key. Clients are the desktop app (Tauri, holds the identity key in the OS keychain) and the mobile
-app; there is no usable browser client, because `block/buzz-app` gets its identity from the native
-shell (`invoke()` into Rust) and the web build only runs as a development viewer.
+app; there is no usable browser *chat* client, because `block/buzz-app` gets its identity from the
+native shell (`invoke()` into Rust) and the web build only runs as a development viewer
+(block/buzz-app#5628, still open).
+
+The relay does serve a web bundle of its own, and it is worth knowing which URLs answer what
+(`crates/buzz-relay/src/router.rs`):
+
+| Path | Serves | Needs |
+|---|---|---|
+| `/` | the NIP-11 relay document (JSON), by design — not a bug | — |
+| `/invite/<handle>` | SPA invite landing page | `BUZZ_WEB_DIR` (baked into the image) |
+| `/open/<…>` | SPA front for `buzz://` navigation links | same |
+| `/repos` | SPA repository browser | `BUZZ_SERVE_GIT_WEB_GUI=true` |
+| `buzz-admin.<domain>` | SPA moderation dashboard | `BUZZ_ADMIN_HOST` (unset = off) |
+
+Everything else 404s: the fallback only answers `/assets/`, the invite and open routes, and the
+`/repos` page when the git GUI is on. The admin dashboard is off until an admin host is set, and its
+API takes NIP-98 auth.
 
 **Tools** — it-tools and LibreSpeed are stateless; Stirling PDF keeps `configs/` on a PVC and takes
 its admin password from an ExternalSecret.

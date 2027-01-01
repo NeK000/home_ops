@@ -34,6 +34,13 @@ spec:
     relay:
       corsOrigins:
         - https://buzz-lan.nikolov.fyi
+      extraEnv:
+        # Serve the SPA routes a browser can use: the hosted-repo browser at /repos.
+        # "/" stays the NIP-11 relay document by design — the router maps it to
+        # nip11_or_ws_handler, and the bundle's other entry points (/invite/*, /open/*)
+        # are already live. See docs/applications.md#buzz.
+        - name: BUZZ_SERVE_GIT_WEB_GUI
+          value: "true"
     s3:
       endpoint: http://buzz-minio:9000
       bucket: buzz-media
