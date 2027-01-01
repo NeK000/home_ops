@@ -18,4 +18,5 @@ acceptance except for its `Status` line; a changed decision is a new ADR that su
 | [0010](ADR-0010-longhorn-backups-to-pcloud.md) | Nightly Longhorn backups to pCloud through an in-cluster rclone S3 gateway | accepted |
 | [0011](ADR-0011-cloudnativepg-per-app.md) | CloudNativePG, one cluster per application | accepted |
 | [0012](ADR-0012-observability-two-layers.md) | Metrics with kube-prometheus-stack, uptime with Gatus, both to ntfy | accepted |
+| [0013](ADR-0013-renovate-reviewed-updates.md) | Dependency updates arrive as reviewed Renovate pull requests | accepted |
 | [0015](ADR-0015-mealie-recipe-store.md) | Mealie as the household recipe store, consumed by Ratatouille over its REST API | proposed |
