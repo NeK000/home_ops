@@ -15,4 +15,5 @@ acceptance except for its `Status` line; a changed decision is a new ADR that su
 | [0007](ADR-0007-wildcard-tls-and-hostnames.md) | One wildcard certificate and two hostnames per application | accepted |
 | [0008](ADR-0008-doppler-external-secrets.md) | Secrets in Doppler, delivered as ExternalSecrets | accepted |
 | [0009](ADR-0009-longhorn-single-replica.md) | Longhorn on a dedicated NVMe as the only StorageClass | accepted |
+| [0010](ADR-0010-longhorn-backups-to-pcloud.md) | Nightly Longhorn backups to pCloud through an in-cluster rclone S3 gateway | accepted |
 | [0015](ADR-0015-mealie-recipe-store.md) | Mealie as the household recipe store, consumed by Ratatouille over its REST API | proposed |
