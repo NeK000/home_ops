@@ -9,4 +9,5 @@ acceptance except for its `Status` line; a changed decision is a new ADR that su
 | [0001](ADR-0001-talos-linux-node-os.md) | Talos Linux as the operating system of the node | accepted |
 | [0002](ADR-0002-single-node-cluster.md) | One machine, one node: availability comes from backups, not replicas | accepted |
 | [0003](ADR-0003-cilium-only-cni.md) | Cilium as the only CNI, replacing kube-proxy and MetalLB | accepted |
+| [0004](ADR-0004-flux-only-delivery.md) | Flux as the only path from Git to the cluster | accepted |
 | [0015](ADR-0015-mealie-recipe-store.md) | Mealie as the household recipe store, consumed by Ratatouille over its REST API | proposed |
