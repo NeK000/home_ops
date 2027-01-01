@@ -1,4 +1,4 @@
-# ADR-0001 — Mealie as the household recipe store, consumed by Ratatouille over its REST API
+# ADR-0015 — Mealie as the household recipe store, consumed by Ratatouille over its REST API
 
 - Status: proposed
 - Date: 2026-12-31
