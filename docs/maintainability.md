@@ -6,7 +6,7 @@ than an app. "Maintained" therefore does not mean *nothing is out of date* — i
 dependency is either current or deliberately held, and somebody looked in the last week**.
 
 This page is the procedure. The decisions behind it are in [ADR-0013](adr/ADR-0013-renovate-reviewed-updates.md)
-(Renovate opens reviewed PRs) and [ADR-0019](adr/ADR-0019-docs-record-shape-not-versions.md) (the docs
+(Renovate opens reviewed PRs) and [ADR-0019](adr/proposed/ADR-0019-docs-record-shape-not-versions.md) (the docs
 do not carry versions, so this audit is where currency lives).
 
 ## What "current" means

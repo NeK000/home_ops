@@ -1,8 +1,11 @@
 # ADR-0018 — Every reconciler failure reaches ntfy, through Alertmanager
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2027-01-01
 - Deciders: Nikolay (request), Ada (proposal)
+- Task: (to be written when the ADR is agreed)
+- Network: none — no hostname; in-cluster `http://monitoring-kube-prometheus-alertmanager.monitoring.svc.cluster.local:9093`, existing egress to ntfy.sh
 - Evidence: `kubernetes/infrastructure/monitoring/externalsecret-alertmanager.yaml`, `kubernetes/apps/gatus/configmap.yaml`, `kubernetes/infrastructure/monitoring-config/podmonitor-flux.yaml`
 
 ## Context

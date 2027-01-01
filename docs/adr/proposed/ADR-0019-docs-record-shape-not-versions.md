@@ -1,8 +1,11 @@
 # ADR-0019 — Documentation records shape, not versions
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2027-01-01
 - Deciders: Nikolay (request), Ada (proposal)
+- Task: (to be written when the ADR is agreed)
+- Network: none — documentation only
 - Evidence: `docs/applications.md`, `docs/architecture.md`, `docs/index.md`, `README.md`
 
 ## Context

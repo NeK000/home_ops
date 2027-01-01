@@ -1,8 +1,11 @@
 # ADR-0017 — Longhorn backups to the NAS over NFS, with pCloud kept as the offsite copy
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2027-01-01
 - Deciders: Nikolay (request), Ada (proposal)
+- Task: (to be written when the ADR is agreed)
+- Network: `nfs://nas.nikolov.fyi:/mnt/user/longhorn-backup` — NFS 2049 on `10.50.10.2`, LAN only, no DNS change; the offsite sync keeps the existing egress to pCloud
 - Evidence: `kubernetes/infrastructure/longhorn/helmrelease.yaml` (`defaultBackupStore`), `kubernetes/infrastructure/backup/`, `nas.nikolov.fyi` = `10.50.10.2:2049`
 
 ## Context

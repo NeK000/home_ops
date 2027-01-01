@@ -1,8 +1,11 @@
 # ADR-0015 — Mealie as the household recipe store, consumed by Ratatouille over its REST API
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2026-12-31
 - Deciders: Ada (proposal), Nikolay (approval)
+- Task: docs/features/mealie-recipes.md
+- Network: `mealie.nikolov.fyi` + `mealie-lan.nikolov.fyi` on envoy-internal (sectionName https) → svc `mealie`:9000; record → `10.50.10.60`; cert `wildcard-nikolov-fyi-tls`; no public DNS
 - Task: docs/features/mealie-recipes.md
 
 ## Context

@@ -1,8 +1,11 @@
 # ADR-0016 — Logical, restorable backups for every Postgres cluster
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2027-01-01
 - Deciders: Nikolay (request), Ada (proposal)
+- Task: (to be written when the ADR is agreed)
+- Network: none — no hostname, no certificate, no DNS change; in-cluster only, `http://rclone-s3.backup.svc.cluster.local:8080`
 - Evidence: `kubernetes/apps/*/cluster-postgres.yaml`, `kubernetes/infrastructure/cloudnative-pg/`, `kubectl get clusters.postgresql.cnpg.io -A`
 
 ## Context

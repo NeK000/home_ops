@@ -1,8 +1,11 @@
 # ADR-0022 — A NetworkPolicy in every application namespace
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2027-01-01
 - Deciders: Nikolay (request), Ada (proposal)
+- Task: (to be written when the ADR is agreed)
+- Network: none — no hostname, no certificate, no DNS change; the LB pool narrows to the existing VIP `10.50.10.60/32`, no address moves
 - Evidence: `kubectl get networkpolicy -A`, `kubernetes/infrastructure/backup/networkpolicy.yaml`, `kubernetes/infrastructure/monitoring-config/networkpolicy-longhorn-metrics.yaml`, `kubernetes/apps/kube-system/cilium/lb.yaml`
 
 ## Context

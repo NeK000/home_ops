@@ -1,9 +1,12 @@
 # ADR-0021 — One public door: `pub-llm` through a Cloudflare Tunnel, behind Access
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2027-01-01
 - Deciders: Nikolay (decision), Ada (recording)
 - Amends: ADR-0006 (the gateway stays internal), ADR-0007 (the certificate-transparency consequence)
+- Task: (to be written when the ADR is agreed)
+- Network: `pub-llm.nikolov.fyi` — public Cloudflare A record → Cloudflare Tunnel → envoy-internal `10.50.10.60`:443 → svc `openwebui`:8080; Cloudflare Access gate; cert `wildcard-nikolov-fyi-tls`; the Sheriff owns the record and the segment
 - Evidence: public DNS for `pub-llm.nikolov.fyi`, `curl -sI https://pub-llm.nikolov.fyi/`, `kubernetes/apps/openwebui/`, `docs/networking.md`
 
 ## Context
