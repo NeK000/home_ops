@@ -21,7 +21,7 @@ Encrypt over the **Cloudflare DNS-01 solver**, and a **two-name convention**: ev
 
 How it is wired:
 
-- **cert-manager v1.22.0** in `cert-manager`, with `ClusterIssuer letsencrypt-cloudflare` whose DNS-01 solver
+- **cert-manager** in `cert-manager`, with `ClusterIssuer letsencrypt-cloudflare` whose DNS-01 solver
   reads a Cloudflare API token from an `ExternalSecret` (ADR-0008).
 - **The certificate is a single object** in the `network` namespace, `Certificate wildcard-nikolov-fyi`,
   `commonName: *.nikolov.fyi` with `dnsNames: [nikolov.fyi, *.nikolov.fyi]`; it materialises the secret

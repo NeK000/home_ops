@@ -21,11 +21,13 @@ create work with no decision in it — a docs change per Renovate PR, which nobo
 
 ## Decision
 
-**No version numbers in `docs/*.md` or `docs/adr/*.md`.** A page describes what a component does, why
-it is there and how it is wired, and names the file that pins it; the manifest and the live cluster
-are the only sources for "which version". Where a version is a *value the system needs* — the pinned
-Talos installer image ID in `talos/patches/freyja.yaml`, an image tag in a `HelmRelease`, the
-`chart.spec.version` — it stays exactly where it is, in the manifest, and the doc points at it.
+**No version numbers in `docs/*.md`.** A page describes what a component does, why it is there and how
+it is wired, and names the file that pins it; the manifest and the live cluster are the only sources
+for "which version". Where a version is a *value the system needs* — the pinned Talos installer image
+ID in `talos/patches/freyja.yaml`, an image tag in a `HelmRelease`, the `chart.spec.version` — it stays
+exactly where it is, in the manifest, and the doc points at it. An ADR may still name a version as
+**evidence** (the upstream release that removes a feature, the two values that disagreed on the day of
+review); it may not record what the estate is *currently* running.
 
 Currency is then a **scheduled audit with an owner**, not a table someone forgets to edit: the
 procedure lives in `docs/maintainability.md` and is run by Bugsy as a recurring task (weekly quick

@@ -16,7 +16,7 @@ after install, and nobody wants a mutable OS that drifts between reinstalls.
 
 ## Decision
 
-Run **Talos Linux v1.14.8**, installed from an Image Factory build of `talos/schematic.yaml`, configured
+Run **Talos Linux**, installed from an Image Factory build of `talos/schematic.yaml`, configured
 by the multi-document patch `talos/patches/freyja.yaml`. Both are applied by hand with `talosctl`; Flux
 never touches them, because they describe the machine underneath Kubernetes.
 
@@ -25,7 +25,7 @@ How it is wired:
 - **Schematic** (`talos/schematic.yaml`) adds six system extensions — `i915` (GPU firmware),
   `intel-ucode`, `gvisor`, `iscsi-tools` and `util-linux-tools` (Longhorn's iSCSI target and its
   `nsenter`/`mount` helpers), `nvme-cli` — and the kernel arguments. Changing it changes the installer
-  image ID, which is pinned in the patch (`factory.talos.dev/metal-installer/640482eb…:v1.14.8`), so a
+  image ID, which is pinned in the patch (`installer.image` in `talos/patches/freyja.yaml`), so a
   reinstall reproduces the running node byte for byte instead of an approximation.
 - **Machine patch** (`talos/patches/freyja.yaml`), one document per concern: `HostnameConfig` (`freyja`,
   auto-detection off), `UnattendedInstallConfig` (installs to the Toshiba NVMe matched by disk *model*,

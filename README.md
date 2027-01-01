@@ -4,8 +4,6 @@
 
 ![License](https://img.shields.io/github/license/NeK000/home_ops?color=blue&style=flat-square&v=1)
 ![GitHub last commit](https://img.shields.io/github/last-commit/NeK000/home_ops?style=flat-square&v=1)
-![Kubernetes](https://img.shields.io/badge/kubernetes-v1.37.4-326CE5?style=flat-square&logo=kubernetes&logoColor=white)
-![Talos](https://img.shields.io/badge/talos-v1.14.8-FD4F00?style=flat-square)
 
 </div>
 
@@ -27,14 +25,23 @@ Everything else in the running cluster can be traced back to a file in this repo
 
 | Area | What's running |
 | --- | --- |
-| **OS** | Talos Linux v1.14.8, one control-plane node, Kubernetes v1.37.4, containerd 2.3.8 |
-| **Networking** | Cilium v1.20.5 (eBPF, kube-proxy replacement, LB IPAM) · Envoy Gateway v1.10.1 on Gateway API |
-| **TLS / DNS** | cert-manager v1.22.0, Let's Encrypt via Cloudflare DNS-01, wildcard `*.nikolov.fyi` |
-| **Storage** | Longhorn v1.13.1, single replica, dedicated NVMe, daily volume backups |
-| **Databases** | CloudNativePG (operator 0.30.0, PostgreSQL 18), one single-instance cluster per app |
-| **Secrets** | External Secrets Operator v3.0.0 + Doppler `ClusterSecretStore` |
-| **GitOps** | Flux v2 — source-controller v1.10.3, kustomize-controller v1.10.3, helm-controller v1.7.3 |
-| **Observability** | kube-prometheus-stack 96.8.1 (Prometheus, Grafana, Alertmanager) · Gatus health checks → ntfy |
+| **OS** | Talos Linux, one control-plane node, Kubernetes on the same image |
+| **Networking** | Cilium (eBPF, kube-proxy replacement, LB IPAM) · Envoy Gateway on Gateway API |
+| **TLS / DNS** | cert-manager, Let's Encrypt via Cloudflare DNS-01, wildcard `*.nikolov.fyi` |
+| **Storage** | Longhorn, single replica, dedicated NVMe, daily volume backups |
+| **Databases** | CloudNativePG, one single-instance Postgres cluster per app |
+| **Secrets** | External Secrets Operator + Doppler `ClusterSecretStore` |
+| **GitOps** | Flux v2 — source, kustomize and helm controllers, bootstrapped once by hand |
+| **Observability** | kube-prometheus-stack (Prometheus, Grafana, Alertmanager) · Gatus health checks → ntfy |
+
+Versions are deliberately absent here — see [ADR-0019](docs/adr/ADR-0019-docs-record-shape-not-versions.md).
+Ask the cluster:
+
+```sh
+kubectl get node freyja                               # Talos and Kubernetes on the machine
+kubectl get helmrelease -A                            # every chart and its version
+kubectl -n flux-system get ocirepository              # Cilium, CNPG, Envoy Gateway, app-template
+```
 
 ### 💾 Hardware
 
@@ -64,7 +71,7 @@ trade-off, and it is why the backup section below exists.
 📁 kubernetes
 ├─📁 infrastructure               # platform layer (see below)
 └─📁 apps                         # one directory per application
-   ├─📁 <app>                     #   HelmRelease on bjw-s/app-template 5.4.0
+   ├─📁 <app>                     #   HelmRelease on bjw-s/app-template
    ├─📁 kube-system/cilium        #   the CNI itself is managed the same way
    └─📁 tools/<tool>              #   small in-house utilities
 📁 talos                          # installer schematic, machine patch, restore helper
@@ -147,7 +154,8 @@ config files (the rclone config, for example, is built from six Doppler keys). R
   `--yes` is passed; you can restrict it to named volumes.
 - CloudNativePG clusters are single-instance with Longhorn-backed storage and no Barman object
   store, so database durability today means "the volume backup contains a consistent-enough
-  filesystem". Logical dumps are not automated yet.
+  filesystem". Logical dumps are not automated yet — [ADR-0016](docs/adr/ADR-0016-logical-database-backups.md)
+  is the proposed shape (Barman Cloud plugin, nightly base backup, continuous WAL).
 
 ## 🧱 Talos machine configuration
 
@@ -186,7 +194,7 @@ The README is the front door; the detail lives in [`docs/`](docs/index.md):
 
 | Page | Contents |
 | --- | --- |
-| [Architecture](docs/architecture.md) | component map, versions, reconciliation flow, namespaces |
+| [Architecture](docs/architecture.md) | component map, reconciliation flow, namespaces |
 | [Networking](docs/networking.md) | address plan, gateway, hostname convention, TLS, failure modes |
 | [Storage and backups](docs/storage-and-backups.md) | Longhorn, the rclone/pCloud backup chain, restore script |
 | [Secrets](docs/secrets.md) | Doppler → ExternalSecret flow, adding and rotating secrets |
@@ -194,6 +202,7 @@ The README is the front door; the detail lives in [`docs/`](docs/index.md):
 | [Adding an application](docs/adding-an-application.md) | the eight-step recipe and a HelmRelease skeleton |
 | [Operations](docs/operations.md) | routine checks, forced reconciles, restarts, troubleshooting |
 | [Talos](docs/talos.md) | schematic, machine patch, upgrades, reinstalls |
+| [Maintainability](docs/maintainability.md) | keeping third-party dependencies current: cadence, audit commands, exit paths |
 
 ## 🧭 Conventions
 
@@ -216,7 +225,12 @@ The README is the front door; the detail lives in [`docs/`](docs/index.md):
   caught by reading the diff.
 - The `docs` site is served from a PVC filled by hand; nothing in this repo builds or updates it.
 - The Gatus config still carries comments describing the pre-Kubernetes host/VM topology.
-- Logical database backups (pg_dump/Barman) are missing for all three CloudNativePG clusters.
+- Logical database backups (pg_dump/Barman) are missing for all five CloudNativePG clusters —
+  proposed in [ADR-0016](docs/adr/ADR-0016-logical-database-backups.md).
+- The Longhorn backup target is offsite-only and nothing reads it back; moving it to the NAS and
+  rehearsing a restore is proposed in [ADR-0017](docs/adr/ADR-0017-longhorn-backups-to-the-nas.md).
+- A Flux failure is silent: no `Alert`/`Provider` object exists, so a `Kustomization` that goes
+  `False` notifies nobody — [ADR-0018](docs/adr/ADR-0018-flux-failures-reach-ntfy.md).
 
 ## 🔏 License
 

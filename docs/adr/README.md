@@ -4,6 +4,11 @@ One file per decision, `ADR-<4-digit>-<kebab-slug>.md`, numbered in the order th
 platform decisions first, because everything after them depends on them. An ADR is not edited after
 acceptance except for its `Status` line; a changed decision is a new ADR that supersedes it.
 
+An ADR names a version only as evidence (the upstream release that removes a feature, two values that
+disagreed on the day of review). It never records what the estate is running today — those numbers
+went stale within days and are now removed from the pages and the ADRs alike
+([ADR-0019](ADR-0019-docs-record-shape-not-versions.md)); ask the manifests or the cluster instead.
+
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](ADR-0001-talos-linux-node-os.md) | Talos Linux as the operating system of the node | accepted |

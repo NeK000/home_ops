@@ -21,7 +21,7 @@ missing datapoint.
 
 How it is wired:
 
-- **kube-prometheus-stack 96.9.5** with Prometheus (30 days retention, `retentionSize: 20GB` inside a 25 GiB PVC,
+- **kube-prometheus-stack** with Prometheus (30 days retention, `retentionSize: 20GB` inside a 25 GiB PVC,
   30s scrape and evaluation), Alertmanager (120h retention, 2 GiB), Grafana (5 GiB, `existingSecret` for admin).
   All three on Longhorn, single replica, memory limits set.
 - **Control-plane scrapers are switched off** — `kubeProxy` (kube-proxy does not exist, ADR-0003),

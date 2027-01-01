@@ -4,7 +4,7 @@
 
 | Setting | Value |
 | --- | --- |
-| Chart | `longhorn` 1.13.1, `kubernetes/infrastructure/longhorn/helmrelease.yaml` |
+| Chart | `longhorn`, `kubernetes/infrastructure/longhorn/helmrelease.yaml` |
 | Data path | `/var/mnt/longhorn` (dedicated 500 GB Kingston NVMe, provisioned by Talos `UserVolumeConfig`) |
 | Default class | yes — every PVC without an explicit class lands here |
 | Replica count | 1 (single node; replicas would only waste space) |
@@ -12,8 +12,8 @@
 | Recurring jobs while detached | enabled, so a stopped workload still gets backed up |
 | UI | not routed; reachable through a port-forward to `longhorn-frontend` if needed |
 
-PVCs are `ReadWriteOnce`. 26 volumes are in use, from 1 GiB (docs, gatus, ha-mcp) up to 25 GiB
-(Prometheus).
+PVCs are `ReadWriteOnce`. Count them with `kubectl get pvc -A`; the largest by far is Prometheus,
+which is what makes it the only consumer worth watching for disk growth.
 
 ## Backup chain
 
@@ -86,14 +86,16 @@ CloudNativePG runs one single-instance cluster per app that needs SQL:
 | `nextcloud-postgres` | `nextcloud` | 10 GiB |
 | `paperless-postgres` | `paperless` | 10 GiB |
 | `teslamate-postgres` | `teslamate` | 10 GiB |
+| `buzz-postgres` | `buzz` | 10 GiB |
+| `mealie-postgres` | `mealie` | 10 GiB |
 
-There is **no Barman object store and no scheduled `pg_dump`**. Database durability is therefore
-"the Longhorn volume backup contains a crash-consistent filesystem". Restoring a Postgres PVC can
-require WAL replay or end in an inconsistent cluster.
+There is **no Barman object store and no scheduled `pg_dump`** on any of them. Database durability is
+therefore "the Longhorn volume backup contains a crash-consistent filesystem". Restoring a Postgres
+PVC can require WAL replay or end in an inconsistent cluster.
 
-If logical backups are added later, the natural shape is a `ScheduledBackup` CR per cluster with
-its own object store pointing at the same rclone gateway, plus a `PrometheusRule` on
-`cnpg_collector_last_failed_backup_timestamp`.
+[ADR-0016](../adr/ADR-0016-logical-database-backups.md) proposes the fix: the Barman Cloud plugin,
+one `ObjectStore` per cluster writing to the existing rclone S3 gateway, a nightly `ScheduledBackup`,
+continuous WAL archiving, two alert rules and a quarterly restore rehearsal.
 
 ## Disk pressure
 

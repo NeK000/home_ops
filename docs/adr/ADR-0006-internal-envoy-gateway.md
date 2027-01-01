@@ -22,7 +22,7 @@ second gateway per service.
 
 How it is wired:
 
-- **Envoy Gateway v1.10.1** (`OCIRepository` + `HelmRelease`, `envoy-gateway-system`) provides the Gateway API
+- **Envoy Gateway** (`OCIRepository` + `HelmRelease`, `envoy-gateway-system`) provides the Gateway API
   implementation; the `EnvoyProxy` sets `provider.type: Kubernetes` with `envoyService.externalTrafficPolicy:
   Local`, which on a single node is both correct and free (ADR-0002).
 - **The address is declared, not negotiated**: the Gateway's infrastructure carries the annotation

@@ -21,10 +21,9 @@ Postgres data directory: it may need WAL replay it does not have, and it cannot 
 database back to 09:00 yesterday". Nextcloud file metadata, Paperless document metadata and
 TeslaMate's drive history are all in that shape — the estate's largest irreversible-loss surface.
 
-The operator in the cluster is CloudNativePG **1.31.0** (`kubectl get deploy -n cnpg-system
--o jsonpath='{…image}'`). The in-tree `Cluster.spec.backup.barmanObjectStore` is deprecated since
-1.26 and **removed in 1.32** — 1.31 is the last release that accepts it. Doing this the old way buys
-exactly one upgrade before it has to be redone.
+The operator we run still accepts the in-tree `Cluster.spec.backup.barmanObjectStore`, one minor
+release after upstream removed it (`kubectl -n cnpg-system get deploy -o jsonpath='{…image}'` prints
+which one), so doing this the old way buys exactly one upgrade before it has to be redone.
 
 ## Decision
 

@@ -28,7 +28,7 @@ How it is wired:
   without a per-PVC annotation.
 - **The target is `s3://longhorn@us-east-1/`** (`defaultBackupStore.backupTarget`), credentials from the Secret
   `longhorn-backup-target`, `pollInterval: 180`.
-- **The gateway** (`kubernetes/infrastructure/backup/deployment.yaml`) is a `rclone/rclone:1.76.1` pod running
+- **The gateway** (`kubernetes/infrastructure/backup/deployment.yaml`) is an `rclone/rclone` pod running
   `serve s3` on `:8080` with `--vfs-cache-mode=off` (no local copy of the estate's data on the data disk), a
   read-only root filesystem, non-root UID 1009, a 512 MiB limit and a NetworkPolicy. Its `rclone.conf` is assembled
   from six Doppler keys (ADR-0008) and defines the `pcloud` remote wrapped as `pcloud-crypt` — filename and

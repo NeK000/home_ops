@@ -8,7 +8,7 @@ reinstall, run by hand.
 ## Schematic
 
 `talos/schematic.yaml` is fed to the Talos Image Factory; the resulting installer image ID is pinned
-in the machine patch (`factory.talos.dev/metal-installer/640482eb…:v1.14.8`). If the schematic
+in the machine patch (`installer.image` in `talos/patches/freyja.yaml`). If the schematic
 changes, the ID changes, and both the patch and any reinstall must use the new image.
 
 | System extension | Why |
