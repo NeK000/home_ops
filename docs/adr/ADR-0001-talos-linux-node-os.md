@@ -1,6 +1,6 @@
 # ADR-0001 — Talos Linux as the operating system of the node
 
-- Status: accepted
+- Status: accepted; the hardening cost recorded below is what ADR-0020 proposes to give back
 - Date: 2027-01-01 (recorded retrospectively; the cluster has run this since 2026-12-18)
 - Deciders: Nikolay (decision), Ada (recording)
 - Evidence: `talos/schematic.yaml`, `talos/patches/freyja.yaml`, `docs/talos.md`
