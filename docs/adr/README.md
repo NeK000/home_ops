@@ -22,3 +22,4 @@ acceptance except for its `Status` line; a changed decision is a new ADR that su
 | [0014](ADR-0014-apps-in-cluster-not-docker-host.md) | Applications live in the cluster, not on the Fenrir Docker host | accepted |
 | [0015](ADR-0015-mealie-recipe-store.md) | Mealie as the household recipe store, consumed by Ratatouille over its REST API | proposed |
 | [0016](ADR-0016-logical-database-backups.md) | Logical, restorable backups for every Postgres cluster | proposed |
+| [0017](ADR-0017-longhorn-backups-to-the-nas.md) | Longhorn backups go to the NAS over NFS; pCloud stays the offsite copy | proposed |
