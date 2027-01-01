@@ -23,14 +23,25 @@ data:
           success-threshold: 2
           send-on-resolved: true
 
-    # Post-migration: every application lives on fenrir (10.50.10.160) behind one
-    # Traefik. Endpoints use the public .nikolov.fyi names, which resolve through
-    # UniFi to fenrir, so a failing name is a failing app. The four ODIN LXCs are
-    # stopped; their checks are gone on purpose.
+    # Host split. Every endpoint uses a .nikolov.fyi name, so the check follows
+    # whatever UniFi resolves that name to, not a hard-coded host:
+    #
+    #   EDGE / APPS   served by the cluster (freyja) through the internal gateway.
+    #   FENRIR        still served by the Docker host fenrir (10.50.10.160) behind
+    #                 its Traefik, plus the host check itself. These are not
+    #                 leftovers to delete: each one answers today, and ADR-0014
+    #                 moves them into the cluster one at a time. Retire the check
+    #                 in the same change that migrates its service — never before,
+    #                 or the estate loses monitoring on a live app.
+    #   EXTERNAL      hosts that will not move into the cluster (Unraid NAS and
+    #                 the PBS container on it).
+    #
+    # The retired ODIN LXCs have no group and no checks; theirs were removed with
+    # the migration rather than left to fail.
 
     endpoints:
       - name: FENRIR_SSH
-        group: HOST
+        group: FENRIR
         url: "tcp://10.50.10.160:22"
         interval: 1m
         conditions:
@@ -47,7 +58,10 @@ data:
         alerts:
           - type: ntfy
 
-      - name: EDGE_TRAEFIK
+      # Was EDGE_TRAEFIK: it probes gatus.nikolov.fyi, which is a cluster route on
+      # the Envoy gateway, so the old name claimed a Traefik check it never was.
+      # Fenrir's Traefik is covered by the FENRIR group one app at a time.
+      - name: EDGE_GATEWAY
         group: EDGE
         url: "https://gatus.nikolov.fyi/health"
         interval: 1m
@@ -84,7 +98,7 @@ data:
           - type: ntfy
 
       - name: APP_BESZEL
-        group: APPS
+        group: FENRIR
         url: "https://beszel.nikolov.fyi/"
         interval: 1m
         conditions:
@@ -93,7 +107,7 @@ data:
           - type: ntfy
 
       - name: APP_DOZZLE
-        group: APPS
+        group: FENRIR
         url: "https://dozzle.nikolov.fyi/"
         interval: 1m
         conditions:
@@ -219,7 +233,7 @@ data:
           - type: ntfy
 
       - name: APP_FORGEJO
-        group: APPS
+        group: FENRIR
         url: "https://forge.nikolov.fyi/api/healthz"
         interval: 1m
         conditions:
@@ -228,7 +242,7 @@ data:
           - type: ntfy
 
       - name: APP_DEFECTDOJO
-        group: APPS
+        group: FENRIR
         url: "https://defectdojo.nikolov.fyi/login?next=/"
         interval: 1m
         conditions:
@@ -237,7 +251,7 @@ data:
           - type: ntfy
 
       - name: APP_IMMICH
-        group: APPS
+        group: FENRIR
         url: "https://immich.nikolov.fyi/api/server/ping"
         interval: 1m
         conditions:
