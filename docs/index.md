@@ -13,7 +13,7 @@ Reference for the `home_ops` repository — the GitOps-managed single-node Talos
 | [Operations](operations.md) | something is wrong, or you need the routine checks and commands |
 | [Talos](talos.md) | machine-level work: extensions, disks, network bonding, reinstalls |
 | [Maintainability](maintainability.md) | you are keeping a third-party dependency current, or auditing what is stale |
-| [Architecture decisions](adr/README.md) | you want to know *why* a component was chosen, and what was rejected |
+| [Architecture decisions](adr/README.md) | you want to know *why* a component was chosen, what was rejected, and what is waiting to be built |
 
 ## Ground rules these pages assume
 

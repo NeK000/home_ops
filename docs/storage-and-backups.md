@@ -93,7 +93,7 @@ There is **no Barman object store and no scheduled `pg_dump`** on any of them. D
 therefore "the Longhorn volume backup contains a crash-consistent filesystem". Restoring a Postgres
 PVC can require WAL replay or end in an inconsistent cluster.
 
-[ADR-0016](../adr/ADR-0016-logical-database-backups.md) proposes the fix: the Barman Cloud plugin,
+[ADR-0016](adr/proposed/ADR-0016-logical-database-backups.md) proposes the fix: the Barman Cloud plugin,
 one `ObjectStore` per cluster writing to the existing rclone S3 gateway, a nightly `ScheduledBackup`,
 continuous WAL archiving, two alert rules and a quarterly restore rehearsal.
 

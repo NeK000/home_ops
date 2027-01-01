@@ -1,9 +1,11 @@
 # ADR-0023 — Homebox for the household ingredient inventory
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2027-01-01
 - Deciders: Ada (proposal), Nikolay (approval)
 - Task: docs/features/homebox-inventory.md
+- Network: `homebox-lan.nikolov.fyi` on envoy-internal (sectionName https) plus the http→https 301; record → `10.50.10.60`; cert `wildcard-nikolov-fyi-tls`; no public DNS, no tunnel
 
 ## Context
 

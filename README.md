@@ -34,7 +34,7 @@ Everything else in the running cluster can be traced back to a file in this repo
 | **GitOps** | Flux v2 — source, kustomize and helm controllers, bootstrapped once by hand |
 | **Observability** | kube-prometheus-stack (Prometheus, Grafana, Alertmanager) · Gatus health checks → ntfy |
 
-Versions are deliberately absent here — see [ADR-0019](docs/adr/ADR-0019-docs-record-shape-not-versions.md).
+Versions are deliberately absent here — see [ADR-0019](docs/adr/proposed/ADR-0019-docs-record-shape-not-versions.md).
 Ask the cluster:
 
 ```sh
@@ -63,7 +63,7 @@ trade-off, and it is why the backup section below exists.
 - TLS is one wildcard certificate (`wildcard-nikolov-fyi`) issued over DNS-01 through Cloudflare.
 - Ingress for the cluster is the internal VIP. Exactly one name in the estate is reachable from the
   internet — `pub-llm.nikolov.fyi`, through a Cloudflare Tunnel with an Access identity gate
-  ([ADR-0021](docs/adr/ADR-0021-one-public-door.md)); every other name resolves only on the LAN.
+  ([ADR-0021](docs/adr/proposed/ADR-0021-one-public-door.md)); every other name resolves only on the LAN.
 
 ## 📂 Repo layout
 
@@ -155,7 +155,7 @@ config files (the rclone config, for example, is built from six Doppler keys). R
   `--yes` is passed; you can restrict it to named volumes.
 - CloudNativePG clusters are single-instance with Longhorn-backed storage and no Barman object
   store, so database durability today means "the volume backup contains a consistent-enough
-  filesystem". Logical dumps are not automated yet — [ADR-0016](docs/adr/ADR-0016-logical-database-backups.md)
+  filesystem". Logical dumps are not automated yet — [ADR-0016](docs/adr/proposed/ADR-0016-logical-database-backups.md)
   is the proposed shape (Barman Cloud plugin, nightly base backup, continuous WAL).
 
 ## 🧱 Talos machine configuration
@@ -227,11 +227,11 @@ The README is the front door; the detail lives in [`docs/`](docs/index.md):
 - The `docs` site is served from a PVC filled by hand; nothing in this repo builds or updates it.
 - The Gatus config still carries comments describing the pre-Kubernetes host/VM topology.
 - Logical database backups (pg_dump/Barman) are missing for all five CloudNativePG clusters —
-  proposed in [ADR-0016](docs/adr/ADR-0016-logical-database-backups.md).
+  proposed in [ADR-0016](docs/adr/proposed/ADR-0016-logical-database-backups.md).
 - The Longhorn backup target is offsite-only and nothing reads it back; moving it to the NAS and
-  rehearsing a restore is proposed in [ADR-0017](docs/adr/ADR-0017-longhorn-backups-to-the-nas.md).
+  rehearsing a restore is proposed in [ADR-0017](docs/adr/proposed/ADR-0017-longhorn-backups-to-the-nas.md).
 - A Flux failure is silent: no `Alert`/`Provider` object exists, so a `Kustomization` that goes
-  `False` notifies nobody — [ADR-0018](docs/adr/ADR-0018-flux-failures-reach-ntfy.md).
+  `False` notifies nobody — [ADR-0018](docs/adr/proposed/ADR-0018-flux-failures-reach-ntfy.md).
 
 ## 🔏 License
 

@@ -1,9 +1,12 @@
 # ADR-0020 — Turn the Talos kernel hardening back on and drop the unused gvisor extension
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2027-01-01
 - Deciders: Nikolay (request), Ada (proposal)
 - Amends: ADR-0001 (the same machine and the same schematic; this narrows the cost that ADR records)
+- Task: (to be written when the ADR is agreed)
+- Network: none — no hostname; the machine is `10.50.10.162` and the change is a `talosctl upgrade` plus a reboot
 - Evidence: `talos/schematic.yaml`, `talos/patches/freyja.yaml` (`installer.image`), `docs/talos.md`
 
 ## Context
