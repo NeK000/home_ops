@@ -19,4 +19,5 @@ acceptance except for its `Status` line; a changed decision is a new ADR that su
 | [0011](ADR-0011-cloudnativepg-per-app.md) | CloudNativePG, one cluster per application | accepted |
 | [0012](ADR-0012-observability-two-layers.md) | Metrics with kube-prometheus-stack, uptime with Gatus, both to ntfy | accepted |
 | [0013](ADR-0013-renovate-reviewed-updates.md) | Dependency updates arrive as reviewed Renovate pull requests | accepted |
+| [0014](ADR-0014-apps-in-cluster-not-docker-host.md) | Applications live in the cluster, not on the Fenrir Docker host | accepted |
 | [0015](ADR-0015-mealie-recipe-store.md) | Mealie as the household recipe store, consumed by Ratatouille over its REST API | proposed |
