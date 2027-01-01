@@ -17,7 +17,15 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: chrome
-          image: ghcr.io/karakeep-app/karakeep-chrome:release
+          # Pinned to the upstream Chromium build tag plus its digest. `release`
+          # and `latest` are floating: the pod had drifted one build behind what
+          # `release` resolved to, and a reschedule would have swapped the image
+          # silently — on the most CVE-prone image in the estate. The versioned
+          # tags exist for every build, so Renovate can track this one.
+          # Verified with:
+          #   curl -H "Authorization: Bearer $TOKEN" \
+          #     https://ghcr.io/v2/karakeep-app/karakeep-chrome/manifests/159.0.8154.112-r1
+          image: ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r1@sha256:262d67285177e3cb00dd3746a5eb863330847f4826fb1888624396eeea6a78fc
           imagePullPolicy: IfNotPresent
           args:
             - --disable-gpu
