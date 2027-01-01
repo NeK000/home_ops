@@ -26,12 +26,13 @@ How this is expressed:
 - The repository's own ADRs take this as a constraint: both app-level ADRs reject "deploy it as another Fenrir Docker
   stack" explicitly (ADR-0015 and the proposed Homebox ADR), and `docs/adding-an-application.md` has no Docker path
   at all.
-- **The migration is not finished.** Gatus still checks `tcp://10.50.10.160:22` and a set of names served by the old
-  host (`beszel`, `dozzle`, and the pre-Kubernetes comment block above those endpoints in
-  `kubernetes/apps/gatus/configmap.yaml`), and Homepage's ExternalSecret still pulls Doppler keys for services that
-  are not in this cluster (`HOMEPAGE_VAR_BESZEL_*`, `HOMEPAGE_VAR_IMMICH_API_KEY`, `HOMEPAGE_VAR_JELLYFIN_API_KEY`,
-  `HOMEPAGE_VAR_PROXMOX_API_TOKEN_*`, `HOMEPAGE_VAR_UNRAID_API_KEY`). Those references are the remaining work, not a
-  second architecture.
+- **The migration is not finished.** Five applications still run on `fenrir` behind its Traefik — `beszel`, `dozzle`,
+  `immich`, `forgejo` and `defectdojo` — plus the host's own SSH check; they are exactly the `FENRIR` group in
+  `kubernetes/apps/gatus/configmap.yaml`, monitored there on purpose so a live app is never unmonitored. A Gatus
+  endpoint retires in the same change that migrates its service, never before. Homepage's ExternalSecret now
+  references only keys a widget actually reads — it went from eight to five — and `HOMEPAGE_VAR_PROXMOX_API_TOKEN_*`
+  stays only while the Proxmox `odin` widget is still in the dashboard config on its PVC: that host is gone, so the
+  widget and the two keys have to be removed together.
 
 ## Alternatives considered
 
