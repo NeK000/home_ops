@@ -97,7 +97,6 @@ hole or a segment decision, and it quotes the Subnet Sheriff's answer rather tha
 | [0012](ADR-0012-observability-two-layers.md) | Metrics with kube-prometheus-stack, uptime with Gatus, both to ntfy | accepted |
 | [0013](ADR-0013-renovate-reviewed-updates.md) | Dependency updates arrive as reviewed Renovate pull requests | accepted |
 | [0014](ADR-0014-apps-in-cluster-not-docker-host.md) | Applications live in the cluster, not on the Fenrir Docker host | accepted |
-
 ## In the pipeline
 
 | ADR | Title | Status | Pipeline | Task |
@@ -110,3 +109,4 @@ hole or a segment decision, and it quotes the Subnet Sheriff's answer rather tha
 | [0020](proposed/ADR-0020-talos-hardening-back-on.md) | Talos hardening back on, SELinux later, gvisor dropped (amends ADR-0001) | proposed | draft | not written |
 | [0021](proposed/ADR-0021-one-public-door.md) | One public door: `pub-llm` through a Cloudflare Tunnel behind Access | proposed | draft | not written |
 | [0022](proposed/ADR-0022-network-policies-per-namespace.md) | Ingress default-deny and an allow list in every application namespace | proposed | draft | not written |
+| [0023](proposed/ADR-0023-homebox-inventory.md) | Homebox as the household ingredient inventory | proposed | draft | `docs/features/homebox-inventory.md` |
