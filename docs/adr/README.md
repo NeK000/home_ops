@@ -13,4 +13,5 @@ acceptance except for its `Status` line; a changed decision is a new ADR that su
 | [0005](ADR-0005-one-app-one-namespace-one-kustomization.md) | One namespace, one Kustomization and one directory per app, on bjw-s app-template | accepted |
 | [0006](ADR-0006-internal-envoy-gateway.md) | Internal-only ingress on one Envoy Gateway and a LAN address | accepted |
 | [0007](ADR-0007-wildcard-tls-and-hostnames.md) | One wildcard certificate and two hostnames per application | accepted |
+| [0008](ADR-0008-doppler-external-secrets.md) | Secrets in Doppler, delivered as ExternalSecrets | accepted |
 | [0015](ADR-0015-mealie-recipe-store.md) | Mealie as the household recipe store, consumed by Ratatouille over its REST API | proposed |
