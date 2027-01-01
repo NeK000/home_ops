@@ -24,3 +24,4 @@ acceptance except for its `Status` line; a changed decision is a new ADR that su
 | [0016](ADR-0016-logical-database-backups.md) | Logical, restorable backups for every Postgres cluster | proposed |
 | [0017](ADR-0017-longhorn-backups-to-the-nas.md) | Longhorn backups go to the NAS over NFS; pCloud stays the offsite copy | proposed |
 | [0018](ADR-0018-flux-failures-reach-ntfy.md) | Reconciler failures reach ntfy through Alertmanager, with a metrics backstop | proposed |
+| [0019](ADR-0019-docs-record-shape-not-versions.md) | Documentation records shape, not versions | proposed |
