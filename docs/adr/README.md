@@ -7,4 +7,5 @@ acceptance except for its `Status` line; a changed decision is a new ADR that su
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](ADR-0001-talos-linux-node-os.md) | Talos Linux as the operating system of the node | accepted |
+| [0002](ADR-0002-single-node-cluster.md) | One machine, one node: availability comes from backups, not replicas | accepted |
 | [0015](ADR-0015-mealie-recipe-store.md) | Mealie as the household recipe store, consumed by Ratatouille over its REST API | proposed |
