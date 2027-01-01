@@ -12,6 +12,7 @@ Reference for the `home_ops` repository — the GitOps-managed single-node Talos
 | [Adding an application](adding-an-application.md) | you are bringing a new service into the cluster |
 | [Operations](operations.md) | something is wrong, or you need the routine checks and commands |
 | [Talos](talos.md) | machine-level work: extensions, disks, network bonding, reinstalls |
+| [Architecture decisions](adr/README.md) | you want to know *why* a component was chosen, and what was rejected |
 
 ## Ground rules these pages assume
 
