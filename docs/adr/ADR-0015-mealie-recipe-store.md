@@ -19,8 +19,8 @@ Constraints that shape the decision, all standing rules of this repo:
 - Apps live in the cluster: one HelmRelease (`bjw-s/app-template`) in `kubernetes/apps/<app>/`,
   one Flux Kustomization in `clusters/home-ops/flux-system/`, Postgres from CloudNativePG in the same
   namespace, Longhorn with a single replica. Nothing runs on a Docker host to dodge this.
-- LAN only. No public exposure, no Cloudflare Tunnel; the app is reachable through Envoy Gateway's
-  internal VIP `10.50.10.60`, on `nikolov.fyi` names only.
+- LAN only. The app is reachable through Envoy Gateway's internal VIP `10.50.10.60`, on `nikolov.fyi`
+  names only; it is not the estate's one public name (ADR-0021 publishes `pub-llm`, not Mealie).
 - Secrets come from Doppler `home-ops/prd`; nothing secret in Git.
 - Single-node Talos cluster on `freyja`: no anti-affinity games, no node drain.
 - The consumer is not in the cluster. Ratatouille is a process on `thor`, so a Kubernetes Secret is

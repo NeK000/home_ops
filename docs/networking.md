@@ -42,6 +42,30 @@ Plus a redirect route on the `http` listener that 301s every name to HTTPS. Some
 DNS lives outside this repository — the wildcard certificate only relies on Cloudflare for the
 DNS-01 challenge; the records themselves are managed in UniFi and Cloudflare.
 
+## Public exposure
+
+**One name is reachable from the internet: `pub-llm.nikolov.fyi`** — a Cloudflare Tunnel with a
+Cloudflare Access identity policy in front of the Open WebUI route (ADR-0021). Everything else has no
+public DNS record and answers only through the LAN gateway; a second public name needs an ADR, not
+just a record.
+
+The connector belongs in the cluster (app `cloudflared`, tunnel token from Doppler, origin
+`https://envoy-internal.network.svc.cluster.local:443` with `originServerName: pub-llm.nikolov.fyi`,
+ingress rules in a committed ConfigMap). To see what the internet can see, ask a public resolver
+rather than the local one:
+
+```sh
+for n in pub-llm mealie llm homepage docs nextcloud vikunja; do
+  printf '%-10s ' "$n"
+  curl -s -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$n.nikolov.fyi&type=A" \
+    | tr ',' '\n' | grep '"data"' | tr '\n' ' '; echo
+done
+# pub-llm prints Cloudflare addresses; the rest print only the SOA, i.e. no record.
+```
+
+`curl -sI https://pub-llm.nikolov.fyi` answering `302` to `ninik.cloudflareaccess.com` is the Access
+gate doing its job; a `200` straight through would mean the policy was removed.
+
 ## TLS
 
 | Piece | Where |

@@ -31,3 +31,4 @@ went stale within days and are now removed from the pages and the ADRs alike
 | [0018](ADR-0018-flux-failures-reach-ntfy.md) | Reconciler failures reach ntfy through Alertmanager, with a metrics backstop | proposed |
 | [0019](ADR-0019-docs-record-shape-not-versions.md) | Documentation records shape, not versions | proposed |
 | [0020](ADR-0020-talos-hardening-back-on.md) | Talos hardening back on, SELinux later, gvisor dropped (amends ADR-0001) | proposed |
+| [0021](ADR-0021-one-public-door.md) | One public door: `pub-llm` through a Cloudflare Tunnel behind Access | proposed |
