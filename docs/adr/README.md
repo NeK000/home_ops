@@ -110,4 +110,4 @@ hole or a segment decision, and it quotes the Subnet Sheriff's answer rather tha
 | [0020](proposed/ADR-0020-talos-hardening-back-on.md) | Talos hardening back on, SELinux later, gvisor dropped (amends ADR-0001) | proposed | draft | not written |
 | [0021](proposed/ADR-0021-one-public-door.md) | One public door: `pub-llm` through a Cloudflare Tunnel behind Access | proposed | draft | not written |
 | [0022](proposed/ADR-0022-network-policies-per-namespace.md) | Ingress default-deny and an allow list in every application namespace | proposed | draft | not written |
-| [0024](proposed/ADR-0024-second-node-worker.md) | A second node joins as a worker, and the entry point and storage stay on freyja | proposed | draft | `docs/features/second-node-heimdall.md` |
+| [0024](proposed/ADR-0024-second-node-worker.md) | A second node joins as a worker and becomes the second Longhorn replica host | proposed | draft | `docs/features/second-node-heimdall.md` |
