@@ -7,7 +7,7 @@
 - Supersedes: ADR-0002 (one machine, one node). The supersede takes effect at delivery, when ADR-0002 reads `Status: superseded by ADR-0024`.
 - Amends: ADR-0009 — replica count goes from 1 to 2; the dedicated-disk-per-node part stands.
 - Task: docs/features/second-node-heimdall.md
-- Network: no new hand-made hostname, certificate or DNS row, no public DNS. `10.50.10.163` is a fixed UniFi DHCP reservation for MAC `c8:5b:76:fa:ed:a1` (verified 2027-01-02, see *Network* below), and the gateway derives a LAN-only `heimdall.nikolov.fyi` record from it. The L2 announcement of `10.50.10.60` and the `envoy-internal` proxy go behind `nodeSelector`s pinning `freyja` — **not in place yet**. Cert `wildcard-nikolov-fyi-tls` unchanged.
+- Network: no new hand-made hostname, certificate or DNS row, no public DNS. `10.50.10.163` is a fixed UniFi DHCP reservation for MAC `c8:5b:76:fa:ed:a1` (verified 2027-01-02, see *Network* below), and the gateway derives a LAN-only `heimdall.nikolov.fyi` record from it. The L2 announcement of `10.50.10.60` and the `envoy-internal` proxy sit behind `nodeSelector`s pinning `freyja`, landed in #49 (`35b2446`) and live from `main@73c3ce2`. Cert `wildcard-nikolov-fyi-tls` unchanged.
 
 ## Context
 
@@ -50,10 +50,9 @@ from backup.
 
 `freyja` keeps every role that carries its own blast radius: the only control-plane node, the only etcd
 member, the L2 announcer for `10.50.10.60` and the host of the `envoy-internal` proxy. Two guard rails
-land before the node (step 1 of the feature doc), because a second node otherwise silently moves the
-LAN's only entry point: a
-`nodeSelector` on `CiliumL2AnnouncementPolicy home-ops` (`kubernetes/apps/kube-system/cilium/lb.yaml`)
-and `envoyDeployment.pod.nodeSelector` on the `EnvoyProxy`
+landed before the node (#49, step 1 of the feature doc), because a second node otherwise silently moves
+the LAN's only entry point: a `nodeSelector` on `CiliumL2AnnouncementPolicy home-ops`
+(`kubernetes/apps/kube-system/cilium/lb.yaml`) and `envoyDeployment.pod.nodeSelector` on the `EnvoyProxy`
 (`kubernetes/infrastructure/network/envoyproxy.yaml`), both pinning `freyja`, matching the
 `externalTrafficPolicy: Local` service in front of it.
 
@@ -88,9 +87,13 @@ What that changes in this record:
   already exists, synthesised by the gateway from the reservation's hostname; it is not one of the 111
   hand-made local-DNS rows and `cloudflare-dns-query` returns no answer, so nothing public appears. No
   work, and no owner step — but the record must not claim no name exists.
-- **The guards are the task, not the state.** Neither `nodeSelector` is in Git or in the live objects
-  (the Sheriff checked both), so the LAN's only entry point sits on `freyja` today by placement, not by
-  pin. They land through Flux and are read back **before** `heimdall` joins.
+- **The guards were the task; they are now the state.** Neither `nodeSelector` was in Git or in the live
+  objects when the Sheriff read them on 2027-01-02, so the LAN's only entry point sat on `freyja` by
+  placement rather than by pin. Both landed in #49 (`35b2446`) and are live from `main@73c3ce2`; the
+  quoted output above is dated and is left as it was read. What still has to hold is the read-back, in the
+  feature doc's criterion 9, **before** `heimdall` joins — and it now reads five objects, not one, because
+  a policy selector that renders correctly onto a `Pending` pod or onto a proxy whose ARP is answered by
+  another node is the failure this guard exists to prevent.
 - **`bond0` is the trigger, and the base worker config is where it comes from.** The policy selects any
   node with a `bond0` interface. `heimdall`'s patch aliases the NIC to `eth0` on purpose; the stored
   base `worker.yaml` under `~/.config/talos/freyja/trial-config/` still builds `bond0` for `freyja`'s MAC
