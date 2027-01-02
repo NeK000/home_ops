@@ -20,7 +20,7 @@ Secret  →  env valueFrom / volume / config template
 
 | Piece | File |
 | --- | --- |
-| Operator | `kubernetes/infrastructure/external-secrets/helmrelease.yaml` (external-secrets 3.0.0) |
+| Operator | `kubernetes/infrastructure/external-secrets/helmrelease.yaml` |
 | Store | `kubernetes/infrastructure/external-secrets/clustersecretstore.yaml` |
 | Token | `doppler-token` secret, created out-of-band at bootstrap — the only secret that is not self-managed |
 | Consumers | `kubernetes/apps/<app>/externalsecret.yaml` |

@@ -14,7 +14,7 @@ is plenty of throughput — but their data is the part of the estate that cannot
 
 ## Decision
 
-**CloudNativePG operator 0.30.0, one single-instance `Cluster` per application, in the application's own
+**CloudNativePG, one single-instance `Cluster` per application, in the application's own
 namespace**, on Longhorn storage, bootstrapped from a Doppler-sourced secret.
 
 How it is wired:
@@ -23,7 +23,7 @@ How it is wired:
   namespace `cnpg-system`) and creates its own `-rw`, `-ro` and `-r` services per cluster, which is what the apps
   actually connect to (`<app>-postgres-rw`).
 - **Each app owns `cluster-postgres.yaml`** with the same shape: `instances: 1`, `imageName:
-  ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie` (pinned per cluster, bumped by Renovate),
+  ghcr.io/cloudnative-pg/postgresql` (pinned per cluster, bumped by Renovate),
   `enableSuperuserAccess: false`, `storage.size: 10Gi` on `longhorn`, requests 100m/256Mi with a 1 GiB memory
   limit, and `affinity.enablePodAntiAffinity: false` because a single node has nothing to be anti-affine to.
 - **Credentials are declared, not generated**: `bootstrap.initdb.secret` points at the app's `<app>-postgres-app`

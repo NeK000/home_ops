@@ -1,8 +1,11 @@
 # ADR-0015 — Mealie as the household recipe store, consumed by Ratatouille over its REST API
 
 - Status: proposed
+- Pipeline: draft
 - Date: 2026-12-31
 - Deciders: Ada (proposal), Nikolay (approval)
+- Task: docs/features/mealie-recipes.md
+- Network: `mealie.nikolov.fyi` + `mealie-lan.nikolov.fyi` on envoy-internal (sectionName https) → svc `mealie`:9000; record → `10.50.10.60`; cert `wildcard-nikolov-fyi-tls`; no public DNS
 - Task: docs/features/mealie-recipes.md
 
 ## Context
@@ -16,11 +19,11 @@ usable by that agent.
 
 Constraints that shape the decision, all standing rules of this repo:
 
-- Apps live in the cluster: one HelmRelease (`bjw-s/app-template` 5.4.0) in `kubernetes/apps/<app>/`,
+- Apps live in the cluster: one HelmRelease (`bjw-s/app-template`) in `kubernetes/apps/<app>/`,
   one Flux Kustomization in `clusters/home-ops/flux-system/`, Postgres from CloudNativePG in the same
   namespace, Longhorn with a single replica. Nothing runs on a Docker host to dodge this.
-- LAN only. No public exposure, no Cloudflare Tunnel; the app is reachable through Envoy Gateway's
-  internal VIP `10.50.10.60`, on `nikolov.fyi` names only.
+- LAN only. The app is reachable through Envoy Gateway's internal VIP `10.50.10.60`, on `nikolov.fyi`
+  names only; it is not the estate's one public name (ADR-0021 publishes `pub-llm`, not Mealie).
 - Secrets come from Doppler `home-ops/prd`; nothing secret in Git.
 - Single-node Talos cluster on `freyja`: no anti-affinity games, no node drain.
 - The consumer is not in the cluster. Ratatouille is a process on `thor`, so a Kubernetes Secret is
@@ -28,7 +31,7 @@ Constraints that shape the decision, all standing rules of this repo:
 
 ## Decision
 
-Deploy upstream Mealie as app `mealie`: image `ghcr.io/mealie-recipes/mealie:v3.33.0` (pinned tag),
+Deploy upstream Mealie as app `mealie`: image `ghcr.io/mealie-recipes/mealie` (pinned tag and digest),
 namespace `mealie`, CNPG cluster `mealie-postgres` (1 instance, 10 GiB), Longhorn PVC `mealie-data`
 5 GiB at `/app/data`, LAN-only route `mealie-lan.nikolov.fyi` on the `envoy-internal` gateway with an
 http→https redirect, `ALLOW_SIGNUP=false` once the owner's account exists.

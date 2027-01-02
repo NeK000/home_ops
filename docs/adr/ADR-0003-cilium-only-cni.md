@@ -16,14 +16,14 @@ is chosen has to fit that.
 
 ## Decision
 
-**Cilium v1.20.5 does the whole network layer**: it is the CNI, it replaces kube-proxy, and it hands out the
+**Cilium does the whole network layer**: it is the CNI, it replaces kube-proxy, and it hands out the
 gateway's LAN VIP through LB IPAM with L2 announcements. Flannel is deleted and kube-proxy is disabled in
 the machine patch — there is no fallback path.
 
 How it is wired:
 
 - **Managed like an app, ordered like infrastructure.** `kubernetes/apps/kube-system/cilium/` holds an
-  `OCIRepository` (tag `1.20.5`), a `HelmRelease`, the values in a `ConfigMap` consumed via `valuesFrom`, and
+  `OCIRepository` (tag pinned in `kubernetes/apps/kube-system/cilium/ocirepository.yaml`), a `HelmRelease`, the values in a `ConfigMap` consumed via `valuesFrom`, and
   the LB objects. Its Flux `Kustomization` (`clusters/home-ops/flux-system/cilium.yaml`) carries no
   `dependsOn`, and `infrastructure` depends on it, so the CNI exists before anything that needs pod
   networking.

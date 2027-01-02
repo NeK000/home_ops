@@ -187,7 +187,52 @@ A Kustomization that is not in that list never runs, no matter what else exists 
 Add both hostnames pointing at `10.50.10.60` in UniFi/Cloudflare. The wildcard certificate already
 covers them, so no cert-manager work is required for a single-label name under `nikolov.fyi`.
 
-## 8. Verify after merge
+## 8. Network policy
+
+`kubernetes/apps/<app>/networkpolicy.yaml` and list it in `kustomization.yaml`. Ingress is default-deny
+in every application namespace (ADR-0022); the file carries the three standard allows — the internal
+gateway on the app port, anything in the same namespace, and Prometheus on the metrics port — plus
+`cnpg-system` (8000, 5432) when the app owns a CNPG cluster. Egress stays open.
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: <app>
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-gateway
+  namespace: <app>
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: envoy-gateway-system}
+      ports:
+        - {protocol: TCP, port: <port>}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-same-namespace
+  namespace: <app>
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+```
+
+## 9. Verify after merge
 
 ```sh
 kubectl -n flux-system get kustomization <app>            # READY=True within ~1m
@@ -207,5 +252,6 @@ on the dashboard — an app nobody monitors is an app nobody notices dying.
 - [ ] Flux Kustomization + entry in the flux-system kustomization
 - [ ] both hostnames + redirect route, DNS records
 - [ ] CNPG cluster if stateful SQL is needed
+- [ ] `networkpolicy.yaml` with default-deny plus the gateway, namespace and scraping allows
 - [ ] Gatus endpoint
 - [ ] `docs/applications.md` table updated

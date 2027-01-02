@@ -15,7 +15,7 @@ readable by a machine that is not this cluster (a Hermes profile on `thor` reads
 ## Decision
 
 **No secret value exists in this repository.** All of them live in **Doppler, project `home-ops`, config `prd`**,
-and reach the cluster through **External Secrets Operator v3.0.0** and a single `ClusterSecretStore`.
+and reach the cluster through **External Secrets Operator** and a single `ClusterSecretStore`.
 
 How it is wired:
 

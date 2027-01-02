@@ -16,13 +16,13 @@ history — and the failure modes (missing memory limit, missing route, floating
 
 Every application is **one namespace, one directory under `kubernetes/apps/<app>/`, one Flux
 Kustomization in `clusters/home-ops/flux-system/`**, and — by default — **one HelmRelease against
-`bjw-s/app-template` 5.4.0**. Platform components follow the same shape under
+`bjw-s/app-template`**. Platform components follow the same shape under
 `kubernetes/infrastructure/<component>/`, deployed by the single `infrastructure` Kustomization.
 
 How it is wired:
 
 - **The chart**: `kubernetes/infrastructure/app-template/ocirepository.yaml` pulls
-  `oci://ghcr.io/bjw-s-labs/helm/app-template` at tag `5.4.0` into `flux-system`; every app's HelmRelease
+  `oci://ghcr.io/bjw-s-labs/helm/app-template` at a pinned tag into `flux-system`; every app's HelmRelease
   uses `chartRef` against it. The chart renders `controllers`, `service`, `route`, `persistence` and
   `defaultPodOptions` from one file, so an app is a values document, not five manifests.
 - **The skeleton** (`docs/adding-an-application.md`): pinned image tag with `pullPolicy: IfNotPresent`,
@@ -54,7 +54,7 @@ How it is wired:
 - Good: adding an app is a directory, a namespace entry, a Flux Kustomization and one index line; every app
   is visible in `kubectl get kustomization`; an app can be deleted without touching another. The memory
   limit convention means one runaway container cannot take the family's weekend.
-- Bad / cost: app-template is an opinionated third-party chart — a bump from 5.4.0 can change the values
+- Bad / cost: app-template is an opinionated third-party chart — a chart bump can change the values
   schema and touch every app at once, so it is on Renovate's slow track. The two-shape reality means
   `docs/adding-an-application.md` describes one of them and the seven plain-manifest apps are their own
   style guide. Namespaces living in a single file also means two people editing it conflict, and it grows

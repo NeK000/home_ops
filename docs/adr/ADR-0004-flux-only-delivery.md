@@ -14,8 +14,7 @@ visible as a status, not as a half-applied state nobody notices.
 
 ## Decision
 
-**Flux v2 is the only mechanism** that puts anything into the cluster (source 1.10.3, kustomize 1.10.3,
-helm 1.7.3 at bootstrap). It is bootstrapped once by hand, then reconciles itself from `main`.
+**Flux v2 is the only mechanism** that puts anything into the cluster (the controller versions live in the committed `gotk-components.yaml`). It is bootstrapped once by hand, then reconciles itself from `main`.
 
 How it is wired:
 

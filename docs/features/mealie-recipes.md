@@ -6,7 +6,7 @@ Recipe capture for the kitchen agent **Ratatouille** (Hermes profile on `thor`):
 plans and shopping lists the agent produces must land somewhere Nikolay can **read and edit in a UI**,
 and that is **backed up with the rest of the estate** — not sitting in the agent's session history.
 
-Decision is recorded in `docs/adr/ADR-0015-mealie-recipe-store.md`; this doc is the build spec and the
+Decision is recorded in `docs/adr/proposed/ADR-0015-mealie-recipe-store.md`; this doc is the build spec and the
 QA baseline, not a second copy of the reasoning. Summary: upstream Mealie in the Flux cluster, LAN only,
 Postgres from CloudNativePG, tokens over an admin password, no MCP wrapper in the first cut.
 

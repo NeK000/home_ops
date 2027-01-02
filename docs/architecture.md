@@ -15,19 +15,27 @@ npx @mermaid-js/mermaid-cli@11 -i docs/diagrams/architecture.mmd \
 
 ## Component inventory
 
-| Component | Version | Namespace | Managed as |
-| --- | --- | --- | --- |
-| Talos Linux | v1.14.8 | — | `talos/` (manual) |
-| Kubernetes | v1.37.4, containerd 2.3.8 | — | Talos upgrade (manual) |
-| Cilium | 1.20.5 | `kube-system` | HelmRelease + OCIRepository, `kubernetes/apps/kube-system/cilium` |
-| Flux | source/kustomize 1.10.3, helm 1.7.3, notification 1.10.2 | `flux-system` | `gotk-components.yaml` generated at bootstrap |
-| Envoy Gateway | 1.10.1 | `envoy-gateway-system`, `network` | HelmRelease + OCIRepository |
-| cert-manager | 1.22.0 | `cert-manager` | HelmRelease |
-| External Secrets | 3.0.0 | `external-secrets` | HelmRelease |
-| Longhorn | 1.13.1 | `longhorn-system` | HelmRelease |
-| CloudNativePG | operator 0.30.0, PostgreSQL 18.7 images | `cnpg-system` | HelmRelease + OCIRepository |
-| kube-prometheus-stack | 96.8.1 | `monitoring` | HelmRelease (HelmRepository) |
-| bjw-s app-template | 5.4.0 | chart pulled into `flux-system` | OCIRepository in `kubernetes/infrastructure/app-template` |
+| Component | Namespace | Managed as |
+| --- | --- | --- |
+| Talos Linux | — | `talos/` (manual) |
+| Kubernetes | — | Talos upgrade (manual) |
+| Cilium | `kube-system` | HelmRelease + OCIRepository, `kubernetes/apps/kube-system/cilium` |
+| Flux | `flux-system` | `gotk-components.yaml` generated at bootstrap |
+| Envoy Gateway | `envoy-gateway-system`, `network` | HelmRelease + OCIRepository |
+| cert-manager | `cert-manager` | HelmRelease |
+| External Secrets | `external-secrets` | HelmRelease |
+| Longhorn | `longhorn-system` | HelmRelease |
+| CloudNativePG | `cnpg-system` | HelmRelease + OCIRepository |
+| kube-prometheus-stack | `monitoring` | HelmRelease (HelmRepository) |
+| bjw-s app-template | chart pulled into `flux-system` | OCIRepository in `kubernetes/infrastructure/app-template` |
+
+Versions are not listed here on purpose (ADR-0019); the pins live in the manifests above, and
+
+```sh
+kubectl get helmrelease -A && kubectl -n flux-system get ocirepository && kubectl get node freyja
+```
+
+prints what is actually running.
 
 ## Reconciliation flow
 
@@ -50,15 +58,18 @@ Kustomization go `False`.
 
 `cilium-secrets`, `kube-system`, `flux-system`, `cert-manager`, `external-secrets`, `cnpg-system`,
 `envoy-gateway-system`, `longhorn-system`, `monitoring`, `network`, `backup`, `default`, plus one
-per application: `actual`, `docs`, `gatus`, `ha-mcp`, `homepage`, `karakeep`, `nextcloud`,
-`openwebui`, `paperless`, `searxng`, `teslamate`, `tools`, `training`, `vikunja`.
+per application: `actual`, `buzz`, `docs`, `gatus`, `ha-mcp`, `homepage`, `karakeep`, `mealie`,
+`nextcloud`, `openwebui`, `paperless`, `searxng`, `teslamate`, `tools`, `training`, `vikunja`.
 
-All application namespaces are declared in `kubernetes/infrastructure/namespaces/namespaces.yaml`;
-`cilium-secrets` and `cnpg-system` are created by their own operators at runtime.
+All application and platform namespaces are declared in
+`kubernetes/infrastructure/namespaces/namespaces.yaml`, including `cnpg-system`; `cilium-secrets`,
+`flux-system`, `default` and the `kube-*` namespaces are created by their own installers or by
+Kubernetes, not by this file.
 
 ## Resource shape
 
-- 80 pods, 26 persistent volumes, one node. Everything is single-replica by design.
+- One node holds every pod and volume in the estate; count them with `kubectl get pods -A` and
+  `kubectl get pvc -A` rather than from a number in this page. Everything is single-replica by design.
 - Memory limits are set on every container; CPU limits are not (requests only).
 - Stateful workloads use `strategy: Recreate` so a new pod never fights the old one for its PVC.
 - Prometheus keeps 30 days of metrics (25 GiB PVC); Alertmanager 120h (2 GiB); Grafana 5 GiB.
@@ -68,6 +79,6 @@ All application namespaces are declared in `kubernetes/infrastructure/namespaces
 | Missing | Why |
 | --- | --- |
 | High availability | one machine — replicas would not survive the failure they protect against |
-| A mesh or network policies everywhere | NetworkPolicies cover only `flux-system` and `longhorn-system` (shipped by their charts), the rclone gateway, and scraping of Longhorn metrics; application namespaces have none |
+| A mesh or network policies everywhere | Today NetworkPolicies cover only `flux-system`, `longhorn-system`, the rclone gateway and scraping of Longhorn metrics; application namespaces have none (ADR-0022 proposes to close that) |
 | CI | reviewed-by-hand manifests; Flux is the first thing that ever parses them |
 | Multi-cluster tooling | one cluster, one Flux, no fleet layer |

@@ -3,33 +3,41 @@
 One namespace per app, one Flux Kustomization per app, one directory per app. Two shapes are in use:
 
 - **app-template HelmRelease** — the default. Everything (controller, service, route, persistence)
-  is expressed as values against `bjw-s/app-template` 5.4.0.
+  is expressed as values against `bjw-s/app-template`.
 - **plain manifests** — `Deployment`, `Service`, `Pvc`, `HttpRoute` written by hand. Used for
   Actual, Karakeep, Open WebUI, Paperless and the three `tools/` apps.
 
 ## Inventory
 
+The table names the image *repositories*; the tags and digests are pinned in each app's manifest, and
+the running values come from the cluster (ADR-0019). For one app:
+
+```sh
+grep -rn "image:\|tag:\|imageName:" kubernetes/apps/<app>
+kubectl -n <app> get deploy -o jsonpath='{range .items[*]}{.spec.template.spec.containers[*].image}{"\n"}{end}'
+```
+
 | App | Namespace | Images | Ports | Storage | Database |
 | --- | --- | --- | --- | --- | --- |
-| Actual Budget | `actual` | `actualbudget/actual-server:26.12.0` | 5006 | `actual-data` 5 GiB | SQLite in the volume |
-| Karakeep | `karakeep` | `karakeep:0.36.0`, `karakeep-chrome:release`, `meilisearch:v1.60.2` | 3000, 9222, 7700 | `karakeep-data` 10 GiB, `karakeep-meilisearch-data` 2 GiB | SQLite + Meilisearch index |
-| Nextcloud | `nextcloud` | `nextcloud:35.0.4-apache`, `redis:8.12.2`, `postgresql:18.7` | 80, 6379, 5432 | `nextcloud-html` 10 GiB, postgres 10 GiB | CNPG `nextcloud-postgres` |
-| Open WebUI | `openwebui` | `open-webui:0.14.3-slim`, `ollama/ollama:0.40.22` | 8080, 11434 | `openwebui-data` 10 GiB, `ollama-cloud-data` 2 GiB | SQLite |
-| Paperless-ngx | `paperless` | `paperless-ngx:3.6.2`, `apache/tika:4.3.0`, `gotenberg:9.13`, `redis:8.12.2`, `postgresql:18.7` | 8000, 9998, 3000, 6379, 5432 | `paperless-data` 5 GiB, `-media` 10 GiB, `-consume` 1 GiB, `-export` 1 GiB, postgres 10 GiB | CNPG `paperless-postgres` |
-| SearXNG | `searxng` | `searxng/searxng:2026.12.12` | 8088 | — | — |
-| TeslaMate | `teslamate` | `teslamate:4.5.0`, `teslamate/grafana:4.5.0`, `teslamate-abrp:4.1.0`, `postgresql:18.7` | 4000, 3000, 5432 | `teslamate-import` 1 GiB, `teslamate-grafana` 1 GiB, postgres 10 GiB | CNPG `teslamate-postgres` |
-| Vikunja | `vikunja` | `vikunja/vikunja:2.8.0` | 3456 | `vikunja-data` 2 GiB | SQLite |
-| Homepage | `homepage` | `gethomepage/homepage:v2.10.0` | 3000 | `homepage-config` 1 GiB | — |
-| Gatus | `gatus` | `twinproduction/gatus:v5.38.0` | 8080 | `gatus-data` 1 GiB | SQLite |
-| ha-mcp | `ha-mcp` | `homeassistant-ai/ha-mcp:9.5.0` | 8086 | `ha-mcp-data` 1 GiB | — |
-| Training | `training` | `forgejo-lan.nikolov.fyi/ninik/training:v1` | 8097 | `training-data` 1 GiB | — |
-| Mealie | `mealie` | `ghcr.io/mealie-recipes/mealie:v3.33.0` | 9000 | `mealie-data` 5 GiB, postgres 10 GiB | CNPG `mealie-postgres` |
+| Actual Budget | `actual` | `actualbudget/actual-server` | 5006 | `actual-data` 5 GiB | SQLite in the volume |
+| Karakeep | `karakeep` | `karakeep`, `karakeep-chrome`, `meilisearch` | 3000, 9222, 7700 | `karakeep-data` 10 GiB, `karakeep-meilisearch-data` 2 GiB | SQLite + Meilisearch index |
+| Nextcloud | `nextcloud` | `nextcloud`, `redis`, `postgresql` | 80, 6379, 5432 | `nextcloud-html` 10 GiB, postgres 10 GiB | CNPG `nextcloud-postgres` |
+| Open WebUI | `openwebui` | `open-webui`, `ollama/ollama` | 8080, 11434 | `openwebui-data` 10 GiB, `ollama-cloud-data` 2 GiB | SQLite |
+| Paperless-ngx | `paperless` | `paperless-ngx`, `apache/tika`, `gotenberg`, `redis`, `postgresql` | 8000, 9998, 3000, 6379, 5432 | `paperless-data` 5 GiB, `-media` 10 GiB, `-consume` 1 GiB, `-export` 1 GiB, postgres 10 GiB | CNPG `paperless-postgres` |
+| SearXNG | `searxng` | `searxng/searxng` | 8088 | — | — |
+| TeslaMate | `teslamate` | `teslamate`, `teslamate/grafana`, `teslamate-abrp`, `postgresql` | 4000, 3000, 5432 | `teslamate-import` 1 GiB, `teslamate-grafana` 1 GiB, postgres 10 GiB | CNPG `teslamate-postgres` |
+| Vikunja | `vikunja` | `vikunja/vikunja` | 3456 | `vikunja-data` 2 GiB | SQLite |
+| Homepage | `homepage` | `gethomepage/homepage` | 3000 | `homepage-config` 1 GiB | — |
+| Gatus | `gatus` | `twinproduction/gatus` | 8080 | `gatus-data` 1 GiB | SQLite |
+| ha-mcp | `ha-mcp` | `homeassistant-ai/ha-mcp` | 8086 | `ha-mcp-data` 1 GiB | — |
+| Training | `training` | `forgejo-lan.nikolov.fyi/ninik/training` | 8097 | `training-data` 1 GiB | — |
+| Mealie | `mealie` | `ghcr.io/mealie-recipes/mealie` | 9000 | `mealie-data` 5 GiB, postgres 10 GiB | CNPG `mealie-postgres` |
 | Buzz relay | `buzz` | `ghcr.io/block/buzz` | 3000, 5000 (pairing) | `buzz-git` (Longhorn), `buzz-minio-data`, postgres 10 GiB | CNPG `buzz-postgres` |
-| Docs | `docs` | `nginx:1.31-alpine` | 80 | `docs-data` 1 GiB (read-only mount) | — |
-| it-tools | `tools` | `corentinth/it-tools:2024.10.22` | 80 | — | — |
-| LibreSpeed | `tools` | `linuxserver/librespeed:v6.3.3` | 80 | `librespeed-config` 1 GiB | SQLite (optional) |
-| Stirling PDF | `tools` | `stirlingtools/stirling-pdf:3.6.2` | 8080 | `stirling-pdf-config` 2 GiB | — |
-| Grafana | `monitoring` | `grafana/grafana:13.4.0-distroless` | 3000 | 5 GiB | shipped with kube-prometheus-stack |
+| Docs | `docs` | `nginx` | 80 | `docs-data` 1 GiB (read-only mount) | — |
+| it-tools | `tools` | `corentinth/it-tools` | 80 | — | — |
+| LibreSpeed | `tools` | `linuxserver/librespeed` | 80 | `librespeed-config` 1 GiB | SQLite (optional) |
+| Stirling PDF | `tools` | `stirlingtools/stirling-pdf` | 8080 | `stirling-pdf-config` 2 GiB | — |
+| Grafana | `monitoring` | `grafana/grafana` | 3000 | 5 GiB | shipped with kube-prometheus-stack |
 
 ## Per-app notes
 

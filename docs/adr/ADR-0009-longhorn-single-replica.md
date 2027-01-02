@@ -15,7 +15,7 @@ second failure domain to replicate to.
 
 ## Decision
 
-**Longhorn 1.13.1, one replica, on the dedicated 500 GB NVMe, as the default StorageClass** for every PVC in the
+**Longhorn, one replica, on the dedicated 500 GB NVMe, as the default StorageClass** for every PVC in the
 cluster.
 
 How it is wired:

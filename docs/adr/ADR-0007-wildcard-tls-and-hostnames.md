@@ -1,6 +1,6 @@
 # ADR-0007 — One wildcard certificate, and two hostnames per application
 
-- Status: accepted
+- Status: accepted; the public-exposure consequence is corrected by ADR-0021
 - Date: 2027-01-01 (recorded retrospectively; the cluster has run this since 2026-12-18)
 - Deciders: Nikolay (decision), Ada (recording)
 - Evidence: `kubernetes/infrastructure/cert-manager/`, `kubernetes/infrastructure/network/certificate.yaml`, `docs/networking.md`
@@ -21,7 +21,7 @@ Encrypt over the **Cloudflare DNS-01 solver**, and a **two-name convention**: ev
 
 How it is wired:
 
-- **cert-manager v1.22.0** in `cert-manager`, with `ClusterIssuer letsencrypt-cloudflare` whose DNS-01 solver
+- **cert-manager** in `cert-manager`, with `ClusterIssuer letsencrypt-cloudflare` whose DNS-01 solver
   reads a Cloudflare API token from an `ExternalSecret` (ADR-0008).
 - **The certificate is a single object** in the `network` namespace, `Certificate wildcard-nikolov-fyi`,
   `commonName: *.nikolov.fyi` with `dnsNames: [nikolov.fyi, *.nikolov.fyi]`; it materialises the secret
@@ -53,9 +53,9 @@ How it is wired:
   working TLS for free. Single-label wildcards keep the certificate scope tight.
 - Bad / cost: the wildcard is only as safe as the Cloudflare API token, which can issue certificates for
   `*.nikolov.fyi` — anyone who reads it can mint a trusted certificate for any name in the domain. Certificate
-  transparency logs mean every internal hostname is published publicly even though nothing is reachable: the
-  estate's private naming is on the internet whether or not it intends to be. A public CA is now a dependency
-  for an internal-only system, and a Cloudflare outage blocks renewal.
+  transparency logs mean every internal hostname is published publicly, so the estate's private naming is on
+  the internet whether or not it intends to be — and one of those names is genuinely reachable through a
+  Cloudflare Tunnel with an identity gate (ADR-0021), so a published name is not merely a leak of intent.
 - Reversible? Yes — swap the issuer for a private CA and trust its root on the family's devices; the Gateway
   only needs a secret name, so nothing else changes.
 - Blast radius: the gateway's listener (all apps) if the secret is missing or expired; nothing else touches TLS.
