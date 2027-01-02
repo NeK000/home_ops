@@ -1,0 +1,73 @@
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: "off"
+hostname: heimdall
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  # Same schematic as freyja (talos/schematic.yaml), not a rebuild: every extension is
+  # Intel-relevant, the P51 is Intel, and one schematic ID for the estate is the point.
+  image: factory.talos.dev/metal-installer/640482ebce505b71d8c7043bbebd694f1aa85e459cc26e72d8d519dff1f3275b:v1.14.8
+provisioning:
+  diskSelector:
+    # The SMALL drive. wipe: true destroys the NixOS install that lived here -- accepted by
+    # Nikolay on 2027-01-02 (ADR-0024). Deliberately a different model string from the
+    # longhorn volume below, so one wrong string cannot both install and grab the volume.
+    match: disk.model == "SAMSUNG MZVLW256HEHP-000L7"
+  wipe: true
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: eth0
+selector:
+  match: glob("c8:5b:76:fa:ed:a1", mac(link.hardware_addr)) && glob("e1000e", link.driver)
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: eth0
+---
+# The base worker.yaml is freyja's and carries her bond: a LinkAliasConfig bond0-m0, a
+# BondConfig bond0 and a DHCPv4Config bond0, all keyed on her MAC. Delete them here rather than
+# rely on the MAC glob never matching: a bond0 must not exist on this node, because the
+# CiliumL2AnnouncementPolicy selects any node with one (ADR-0024, the bond0 hazard).
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: bond0-m0
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local
+podSubnets:
+  - 10.69.0.0/16
+serviceSubnets:
+  - 10.96.0.0/16
+---
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete
+---
+# No KubeProxyConfig document: Talos rejects it on a worker ("only allowed on control plane
+# machines") -- kube-proxy is a control-plane component and is already disabled for the cluster
+# in freyja's patch. Cilium replaces it estate-wide.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn
+provisioning:
+  diskSelector:
+    # The LARGE drive, the only NVMe with no partitions. The name is not free choice: it
+    # becomes /var/mnt/longhorn, which is Longhorn's defaultDataPath on freyja too.
+    match: disk.model == "SAMSUNG MZVKV512HAJH-000L1"
+  minSize: 10GiB
+  grow: true
