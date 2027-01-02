@@ -169,9 +169,25 @@ apiVersion: v1alpha1
 kind: KubeFlannelCNIConfig
 $patch: delete
 ---
+# The base worker config carries freyja's bond0 trio (LinkAliasConfig bond0-m0,
+# BondConfig bond0, DHCPv4Config bond0) keyed on freyja's MAC. Delete them here
+# instead of relying on the glob not matching: the L2 announcement policy
+# selects any node with a bond0, and "the selector happens not to match" is not
+# a guarantee (ADR-0024, Network).
 apiVersion: v1alpha1
-kind: KubeProxyConfig
-enabled: false
+kind: LinkAliasConfig
+name: bond0-m0
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+$patch: delete
 ---
 apiVersion: v1alpha1
 kind: UserVolumeConfig
@@ -182,6 +198,11 @@ provisioning:
   minSize: 10GiB
   grow: true
 ```
+
+There is deliberately **no `KubeProxyConfig`** in this patch: Talos rejects it on a worker
+(`the following document kinds are only allowed on control plane machines: [KubeProxyConfig]`), and it is
+not needed — kube-proxy is a control-plane workload, and the base worker config this patch is applied over
+already carries the estate's network settings.
 
 Values that must not be "corrected" later:
 
@@ -197,10 +218,10 @@ Values that must not be "corrected" later:
   true` lets Longhorn use the whole 476.9 GB.
 - `eth0` is what Talos names the NIC under `net.ifnames=0`; the alias pins it by MAC and driver and
   matches `devices: bond+,eth0` in the Cilium values. It is **not** called `bond0` — one NIC on this
-  machine, and a fake bond name is exactly the fiction this ADR refuses. It is applied as
-  `--config-patch` over the base `worker.yaml`; retargeting that base file's `LinkAliasConfig` at
-  heimdall's MAC would create a `bond0` on the node, which is the interface the L2 announcement policy
-  selects (see *Network*, above).
+  machine, and a fake bond name is exactly the fiction this ADR refuses. The base `worker.yaml` is never
+  edited: the patch *deletes* that file's `bond0` documents by name (`$patch: delete`), so the node has no
+  `bond0` at all rather than a `bond0` whose selector happens not to match. Verify with
+  `talosctl apply-config --dry-run … | grep -c 'kind: BondConfig'` → `0` before the real apply.
 
 ### Longhorn values
 
@@ -302,10 +323,13 @@ Rules for the sweep:
 4. **Builder:** apply the cluster's stored worker config plus the repo patch, copying neither file:
 
    ```sh
-   talosctl apply-config --insecure -n 10.50.10.163 \
+   talosctl apply-config --insecure -n 10.50.10.163 --dry-run \
      -f ~/.config/talos/freyja/trial-config/worker.yaml \
-     --config-patch @talos/patches/heimdall.yaml
+     --config-patch @talos/patches/heimdall.yaml | grep -cE 'kind: (BondConfig|KubeProxyConfig)'
    ```
+
+   That must print `0` before the real apply — no `bond0` survives from the base config, and no
+   `KubeProxyConfig` (illegal on a worker) is present. Then the same command without `--dry-run`.
    `worker.yaml` carries the cluster CA and tokens; it stays with the admin credentials and never enters
    Git. If it is missing, the task stops — do not regenerate the cluster's secrets to get one.
 5. **Builder:** wait for install + reboot, prove criteria 1–4 and 10, then change the Longhorn values and
