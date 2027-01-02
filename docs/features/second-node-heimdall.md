@@ -174,9 +174,25 @@ apiVersion: v1alpha1
 kind: KubeFlannelCNIConfig
 $patch: delete
 ---
+# The base worker config carries freyja's bond0 trio (LinkAliasConfig bond0-m0,
+# BondConfig bond0, DHCPv4Config bond0) keyed on freyja's MAC. Delete them here
+# instead of relying on the glob not matching: the L2 announcement policy
+# selects any node with a bond0, and "the selector happens not to match" is not
+# a guarantee (ADR-0024, Network).
 apiVersion: v1alpha1
-kind: KubeProxyConfig
-enabled: false
+kind: LinkAliasConfig
+name: bond0-m0
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+$patch: delete
 ---
 apiVersion: v1alpha1
 kind: UserVolumeConfig
@@ -187,6 +203,11 @@ provisioning:
   minSize: 10GiB
   grow: true
 ```
+
+There is deliberately **no `KubeProxyConfig`** in this patch: Talos rejects it on a worker
+(`the following document kinds are only allowed on control plane machines: [KubeProxyConfig]`), and it is
+not needed — kube-proxy is a control-plane workload, and the base worker config this patch is applied over
+already carries the estate's network settings.
 
 Values that must not be "corrected" later:
 
@@ -202,10 +223,10 @@ Values that must not be "corrected" later:
   true` lets Longhorn use the whole 476.9 GB.
 - `eth0` is what Talos names the NIC under `net.ifnames=0`; the alias pins it by MAC and driver and
   matches `devices: bond+,eth0` in the Cilium values. It is **not** called `bond0` — one NIC on this
-  machine, and a fake bond name is exactly the fiction this ADR refuses. It is applied as
-  `--config-patch` over the base `worker.yaml`; retargeting that base file's `LinkAliasConfig` at
-  heimdall's MAC would create a `bond0` on the node, which is the interface the L2 announcement policy
-  selects (see *Network*, above).
+  machine, and a fake bond name is exactly the fiction this ADR refuses. The base `worker.yaml` is never
+  edited: the patch *deletes* that file's `bond0` documents by name (`$patch: delete`), so the node has no
+  `bond0` at all rather than a `bond0` whose selector happens not to match. Verify with
+  `talosctl apply-config --dry-run … | grep -c 'kind: BondConfig'` → `0` before the real apply.
 
 ### Longhorn values
 
@@ -304,13 +325,24 @@ Rules for the sweep:
    ```
    Expected: `MZVLW256HEHP-000L7` (238.5 GB) and `MZVKV512HAJH-000L1` (476.9 GB), neither marked
    `systemDisk`. If the model strings differ by so much as a suffix, stop and fix the patch.
-4. **Builder:** apply the cluster's stored worker config plus the repo patch, copying neither file:
+4. **Builder:** dry-run the merged config before applying it, and make the check fail loudly. Two traps
+   sit in this one line and both make it pass without checking anything: `apply-config --dry-run` writes
+   the diff to **stderr**, and `grep -c` exits 1 when the count is 0 — exactly when the config is right.
 
    ```sh
-   talosctl apply-config --insecure -n 10.50.10.163 \
-     -f ~/.config/talos/freyja/trial-config/worker.yaml \
-     --config-patch @talos/patches/heimdall.yaml
+   if talosctl apply-config --insecure -n 10.50.10.163 --dry-run \
+        -f ~/.config/talos/freyja/trial-config/worker.yaml \
+        --config-patch @talos/patches/heimdall.yaml 2>&1 \
+        | grep -qE 'kind: (BondConfig|KubeProxyConfig)'; then
+     echo 'bond0 or KubeProxyConfig survived the patch — stop before the wipe'; exit 1
+   fi
    ```
+
+   Proven against the live maintenance node in both directions: the base config **alone** matches
+   (`BondConfig`), base + patch matches nothing, and the merged set is 17 documents — one
+   `UnattendedInstallConfig` on `MZVLW256HEHP-000L7` with `wipe: true`, one `eth0` alias on
+   `c8:5b:76:fa:ed:a1`, one `longhorn` volume on `MZVKV512HAJH-000L1`, and the base file's
+   `wipe: false` install line replaced rather than merged. Then the same command without `--dry-run`.
    `worker.yaml` carries the cluster CA and tokens; it stays with the admin credentials and never enters
    Git. If it is missing, the task stops — do not regenerate the cluster's secrets to get one.
 5. **Builder:** wait for install + reboot, prove criteria 1–4 and 10, then change the Longhorn values and
@@ -350,8 +382,14 @@ the rollback and it is the owner's call.
 - Criterion 8: `talosctl -n 10.50.10.163 reboot`, then poll volumes and one HTTP check per app during
   the outage and after the rebuild; record the rebuild wall time. This reboots only the new node and is
   allowed. `talosctl reset` is not part of the test plan and needs Nikolay.
-- Criterion 9: record `curl -sS -o /dev/null -w '%{http_code}'` for three hostnames before, compare
-  after; `arping -c2 10.50.10.60` from a LAN workstation resolves to `freyja`'s MAC.
+- Criterion 9: **all five reads in the criterion are the evidence; this line is a reminder, not the list.**
+  Capture the policy field, the rendered Deployment, the scheduled pod, the lease holder, and the LAN
+  ARP entry — an entry that quotes only the HTTP codes and the `ip neigh` MAC comes back unevidenced for
+  the first three. `curl -sS -o /dev/null -w '%{http_code}'` for three hostnames before and after, and
+  from a LAN workstation `ping -c1 10.50.10.60 && ip neigh show 10.50.10.60` resolves to
+  `c8:5b:76:2e:29:8c` (`freyja`'s MAC). `arping` is not usable here — it needs `CAP_NET_RAW` and returns
+  `socket: Operation not permitted` under this account, so do not reach for it and do not explain the
+  failure away.
 - Criterion 10: the `grep -Eic`, plus `git grep -I -l 'LS0t\|BEGIN' -- talos/` returns only pre-existing
   files.
 - Criterion 11: follow the "Adding a node" section on paper; every path and command in it must exist.
@@ -362,7 +400,7 @@ the rollback and it is the owner's call.
 
 | Risk | Likelihood | Impact | Mitigation |
 | --- | --- | --- | --- |
-| The L2 announcer or the Envoy proxy ends up on `heimdall`, and every LAN hostname goes dark | low — both selectors land first | high — the household notices within a minute | Guards applied and verified before the join (criterion 9); `arping` check from a workstation |
+| The L2 announcer or the Envoy proxy ends up on `heimdall`, and every LAN hostname goes dark | low — both selectors land first | high — the household notices within a minute | Guards applied and verified before the join, all five reads of criterion 9 — the policy field, the rendered Deployment, the scheduled pod, the lease holder, and `ping` + `ip neigh` from a workstation (`arping` cannot run as this account) |
 | Every volume now has a replica on the least reliable machine, so one laptop hiccup degrades the whole estate at once | high — that is the design | medium — degraded, not lost; apps keep serving | Replica 2 keeps a healthy copy on `freyja`; criterion 8 measures the degrade-and-rebuild cycle once, on purpose |
 | 185 GiB of rebuild over 1 GbE saturates both disks for hours, fighting the nightly backup | medium | medium — slow apps, one noisy night | Sweep outside 00:25–02:00 and one volume at a time; record the wall time |
 | Both replicas land on one node, because anti-affinity is off today | medium if the setting is missed | high — the task would be marked done and buy nothing | `replicaSoftAntiAffinity: true` is in the values change, and criterion 5/6 fail without it |
