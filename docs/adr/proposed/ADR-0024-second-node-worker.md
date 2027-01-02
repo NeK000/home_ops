@@ -1,7 +1,7 @@
 # ADR-0024 — A second node joins as a worker and becomes the second Longhorn replica host
 
 - Status: proposed
-- Pipeline: agreed
+- Pipeline: in build
 - Date: 2027-01-02
 - Deciders: Nikolay (decision), Ada (recording)
 - Supersedes: ADR-0002 (one machine, one node). The supersede takes effect at delivery, when ADR-0002 reads `Status: superseded by ADR-0024`.
