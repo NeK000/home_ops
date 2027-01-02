@@ -74,8 +74,11 @@ Phase B does not start until phase A's criteria pass.
    `eth0`, and every volume is back to criterion 6's baseline. Record the rebuild duration in the PR.
 9. The LAN entry point did not move, read at all five places that can disagree:
    `kubectl get ciliuml2announcementpolicies.cilium.io home-ops -o
-   jsonpath='{.spec.nodeSelector.kubernetes\.io/hostname}'` prints `freyja` (the unescaped
-   `{.spec.nodeSelector}` prints `map[kubernetes.io/hostname:freyja]`, so pin the field, not the map);
+   jsonpath='{.spec.nodeSelector.matchLabels.kubernetes\.io/hostname}'` prints `freyja`. It is
+   `matchLabels` and not `{.spec.nodeSelector.kubernetes\.io/hostname}`: the policy's `nodeSelector` is a
+   `LabelSelector` struct, so a path straight through it prints nothing even when the guard is present
+   (checked against the live object after the guard landed — the short path is empty, the `matchLabels`
+   path prints `freyja`, and `{.spec.nodeSelector}` prints `{"matchLabels":{"kubernetes.io/hostname":"freyja"}}`);
    `kubectl -n envoy-gateway-system get deploy envoy-network-envoy-internal-1102ed95 -o
    jsonpath='{.spec.template.spec.nodeSelector.kubernetes\.io/hostname}'` prints `freyja` — the
    `EnvoyProxy` CR is `network/envoy` and its `envoyDeployment.pod.nodeSelector` is intent until Envoy
