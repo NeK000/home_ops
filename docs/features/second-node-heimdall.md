@@ -86,6 +86,13 @@ Phase B does not start until phase A's criteria pass.
     2, two disks, and that a node outage makes volumes degraded-not-faulted.
 12. Nothing was pushed to `main` and no secret appears in the diff; `git log origin/main --oneline -1` is
     unchanged by the work.
+13. The battery's charge window survived the OS change. Before the install, record
+    `cat /sys/class/power_supply/BAT0/charge_control_start_threshold` and `…_end_threshold` from the
+    machine (older kernels name them `charge_start_threshold` / `charge_stop_threshold`; accept either).
+    After the install, `talosctl -n 10.50.10.163 read` of the same two files prints **the same pair**,
+    and it still prints that pair after criterion 8's reboot. Whatever the pair is, it is in the PR body.
+    Talos has no service that could re-apply it, so a drift means the embedded controller reset and the
+    fix is a one-off firmware or live-USB write — record which happened.
 
 ## Design
 
@@ -266,6 +273,7 @@ the rollback and it is the owner's call.
 | A sweep volume never reaches `healthy` | That volume stays `degraded`, the new replica sits `starting` or `rebuilding` forever | Stop the sweep, `spec.numberOfReplicas: 1` on that volume, report it; the rest of the estate is untouched |
 | Anti-affinity left `false` | Criterion 6 shows both replicas with `nodeID: freyja` for some volumes, criterion 5 fails | Set it true and let Longhorn re-place the second replica; nothing is lost |
 | Node drops off (NIC hang, power) | `NotReady` in ~40 s, every volume `degraded`, apps keep serving, rebuild starts when it returns | Power-cycle by hand; record how long the rebuild takes |
+| The charge window (60/80 today) does not survive the wipe | Criterion 13 shows a different pair after the install, and the pack will sit at 100% on AC for the rest of its life — the exact wear the window exists to prevent, on a machine that has just been made a data holder | Set the pair once from firmware or a live USB and re-read it; Talos cannot re-apply it, so it is an owner step, not a repo change |
 | L2 or Envoy guard wrong | `10.50.10.60` stops answering for every LAN name at once | Revert the guard through Flux; unrelated to the node |
 | Rollback | — | `spec.numberOfReplicas: 1` per volume and the Helm values back to 1; `talosctl -n 10.50.10.163 reset --graceful=false` and delete the patch. NixOS is not coming back; that is accepted |
 
@@ -312,7 +320,10 @@ the rollback and it is the owner's call.
   pair). The NixOS install will not survive this — already agreed on 2027-01-02.
 - **Subnet Sheriff (`subnet-sheriff`):** confirm `10.50.10.163` is a **fixed DHCP reservation** for
   `c8:5b:76:fa:ed:a1` rather than a dynamic lease, and own the review of the two `nodeSelector`s. This is
-  quoted in ADR-0024's `Network:` line, and an answer is required before `Pipeline: agreed`.
+  quoted in ADR-0024's `Network:` line, and an answer is required before `Pipeline: in build`.
+- **Nikolay:** confirm the charge window you set (`60`/`80` unless you say otherwise) so criterion 13 has
+  something to compare against, and tell me the result if you read it from the machine — the machine is
+  off the network as I write this (`ping`, `:22` and `:50000` all dead), so I could not read it myself.
 - **Nikolay:** approve the replica sweep window. It touches every volume the family uses and takes hours;
   it must not run while somebody is working in Paperless or Nextcloud.
 

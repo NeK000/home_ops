@@ -85,7 +85,10 @@ tokens and stay with the admin credentials, never in Git.
 - Bad: the two disks are consumer NVMe with no redundancy of their own, so a disk failure and a node
   failure are the same event to this design.
 - Irreversible: `wipe: true` destroys the NixOS install on `heimdall`. Nothing there is coming back
-  without a fresh install, and there is no backup of it anywhere.
+  without a fresh install, and there is no backup of it anywhere. That includes the things NixOS was doing
+  for the hardware — the TLP charge window (60/80 today) is applied by a userspace daemon, and Talos has
+  none: the value survives only if the embedded controller keeps it, and nothing re-applies it if it does
+  not. The laptop then sits at 100% on AC with a pack that is already the least healthy part of the node.
 - Reversible? The node is: `talosctl -n 10.50.10.163 reset --graceful=false`, delete the patch and the two
   `nodeSelector`s. The replicas are: `spec.numberOfReplicas: 1` per volume, and Longhorn drops the second
   copy. The wiped OS is not.
