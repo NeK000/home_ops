@@ -79,6 +79,11 @@ Subnet Sheriff read UniFi and the live cluster, not this document. His words:
 
 What that changes in this record:
 
+- **Two namespaces, one object each.** `EnvoyProxy envoy` is `network/envoy`; the proxy it renders is the
+  Deployment `envoy-gateway-system/envoy-network-envoy-internal-1102ed95`. The `nodeSelector` has to
+  appear on that Deployment, so the Deployment is the evidence and the CR is only the intent — a policy
+  whose `spec.nodeSelector` reads `freyja` proves nothing about which node answers ARP.
+
 - **"No new DNS name" was the wrong wording.** A LAN-only A record `heimdall.nikolov.fyi → 10.50.10.163`
   already exists, synthesised by the gateway from the reservation's hostname; it is not one of the 111
   hand-made local-DNS rows and `cloudflare-dns-query` returns no answer, so nothing public appears. No
