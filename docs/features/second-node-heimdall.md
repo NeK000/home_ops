@@ -234,9 +234,11 @@ in the network changes:
 - **A LAN-only name appears by itself.** `heimdall.nikolov.fyi → 10.50.10.163` is synthesised by the
   gateway from the reservation's hostname. It is not a hand-made local-DNS row and returns no public
   answer, so there is nothing to add and nothing to check — do not create a DNS row for it.
-- **The guards are step 1 and they are missing.** Neither `nodeSelector` exists in Git or in the cluster
-  today; the VIP is on `freyja` by placement alone. Do not start the node join until criterion 9 reads
-  `kubernetes.io/hostname: freyja` on the policy *and* the proxy pod is scheduled on `freyja`.
+- **The guards were step 1, and they landed.** Neither `nodeSelector` was in Git or in the cluster on
+  2027-01-02; both came in with #49 (`35b2446`) and are live from `main@73c3ce2`. The VIP is pinned to
+  `freyja` now, not merely placed there. What still has to hold before the node join is criterion 9's
+  read-back, all five reads — the pin, the rendered Deployment, the scheduled pod, the lease holder and
+  the ARP entry — because any one of them alone goes green on a broken entry point.
 - **`bond0` is what moves the VIP.** The policy's `interfaces: [^bond0$]` selects any node that has a
   `bond0`. `heimdall`'s patch aliases its NIC to `eth0` for that reason; the base `worker.yaml` kept with
   the admin credentials (`~/.config/talos/freyja/trial-config/worker.yaml`) still builds `bond0` and
