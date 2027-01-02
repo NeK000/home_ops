@@ -378,7 +378,10 @@ the rollback and it is the owner's call.
   the outage and after the rebuild; record the rebuild wall time. This reboots only the new node and is
   allowed. `talosctl reset` is not part of the test plan and needs Nikolay.
 - Criterion 9: record `curl -sS -o /dev/null -w '%{http_code}'` for three hostnames before, compare
-  after; `arping -c2 10.50.10.60` from a LAN workstation resolves to `freyja`'s MAC.
+  after; and from a LAN workstation `ping -c1 10.50.10.60 && ip neigh show 10.50.10.60` resolves to
+  `c8:5b:76:2e:29:8c` (`freyja`'s MAC). `arping` is not usable here — it needs `CAP_NET_RAW` and returns
+  `socket: Operation not permitted` under this account, so do not reach for it and do not explain the
+  failure away.
 - Criterion 10: the `grep -Eic`, plus `git grep -I -l 'LS0t\|BEGIN' -- talos/` returns only pre-existing
   files.
 - Criterion 11: follow the "Adding a node" section on paper; every path and command in it must exist.
@@ -389,7 +392,7 @@ the rollback and it is the owner's call.
 
 | Risk | Likelihood | Impact | Mitigation |
 | --- | --- | --- | --- |
-| The L2 announcer or the Envoy proxy ends up on `heimdall`, and every LAN hostname goes dark | low — both selectors land first | high — the household notices within a minute | Guards applied and verified before the join (criterion 9); `arping` check from a workstation |
+| The L2 announcer or the Envoy proxy ends up on `heimdall`, and every LAN hostname goes dark | low — both selectors land first | high — the household notices within a minute | Guards applied and verified before the join, all five reads of criterion 9 — the policy field, the rendered Deployment, the scheduled pod, the lease holder, and `ping` + `ip neigh` from a workstation (`arping` cannot run as this account) |
 | Every volume now has a replica on the least reliable machine, so one laptop hiccup degrades the whole estate at once | high — that is the design | medium — degraded, not lost; apps keep serving | Replica 2 keeps a healthy copy on `freyja`; criterion 8 measures the degrade-and-rebuild cycle once, on purpose |
 | 185 GiB of rebuild over 1 GbE saturates both disks for hours, fighting the nightly backup | medium | medium — slow apps, one noisy night | Sweep outside 00:25–02:00 and one volume at a time; record the wall time |
 | Both replicas land on one node, because anti-affinity is off today | medium if the setting is missed | high — the task would be marked done and buy nothing | `replicaSoftAntiAffinity: true` is in the values change, and criterion 5/6 fail without it |
