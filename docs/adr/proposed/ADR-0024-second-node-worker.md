@@ -7,7 +7,7 @@
 - Supersedes: ADR-0002 (one machine, one node). The supersede takes effect at delivery, when ADR-0002 reads `Status: superseded by ADR-0024`.
 - Amends: ADR-0009 — replica count goes from 1 to 2; the dedicated-disk-per-node part stands.
 - Task: docs/features/second-node-heimdall.md
-- Network: no new hostname, certificate or DNS name. `heimdall` keeps the UniFi DHCP reservation `10.50.10.163` for MAC `c8:5b:76:fa:ed:a1`; the L2 announcement of `10.50.10.60` and the `envoy-internal` proxy stay pinned to `freyja`; cert `wildcard-nikolov-fyi-tls` unchanged; no public DNS. Subnet Sheriff confirms the reservation and owns the two `nodeSelector`s.
+- Network: no new hand-made hostname, certificate or DNS row, no public DNS. `10.50.10.163` is a fixed UniFi DHCP reservation for MAC `c8:5b:76:fa:ed:a1` (verified 2027-01-02, see *Network* below), and the gateway derives a LAN-only `heimdall.nikolov.fyi` record from it. The L2 announcement of `10.50.10.60` and the `envoy-internal` proxy go behind `nodeSelector`s pinning `freyja` — **not in place yet**. Cert `wildcard-nikolov-fyi-tls` unchanged.
 
 ## Context
 
@@ -50,7 +50,8 @@ from backup.
 
 `freyja` keeps every role that carries its own blast radius: the only control-plane node, the only etcd
 member, the L2 announcer for `10.50.10.60` and the host of the `envoy-internal` proxy. Two guard rails
-land with the node, because a second node otherwise silently moves the LAN's only entry point: a
+land before the node (step 1 of the feature doc), because a second node otherwise silently moves the
+LAN's only entry point: a
 `nodeSelector` on `CiliumL2AnnouncementPolicy home-ops` (`kubernetes/apps/kube-system/cilium/lb.yaml`)
 and `envoyDeployment.pod.nodeSelector` on the `EnvoyProxy`
 (`kubernetes/infrastructure/network/envoyproxy.yaml`), both pinning `freyja`, matching the
@@ -60,6 +61,43 @@ Every node after this one follows the same artefact shape: a non-secret `talos/p
 in this repository, applied with `talosctl apply-config --config-patch` on top of the cluster's stored
 worker config, with the procedure written into `docs/talos.md`. Machine configs carry the cluster CA and
 tokens and stay with the admin credentials, never in Git.
+
+## Network — verified 2027-01-02
+
+Subnet Sheriff read UniFi and the live cluster, not this document. His words:
+
+> "`10.50.10.163` is a fixed DHCP reservation in UniFi, id `0a4c6110-fb64-4aff-9ad5-50d158222c7b`, pinned
+> to MAC `c8:5b:76:fa:ed:a1`, client name `heimdall`, `use_fixedip: true`. It sits *below* the MGMT-NET
+> DHCP pool (`10.50.10.180`–`10.50.10.254` on VLAN 10), so no dynamic lease can be handed the same
+> address; nothing else in the reservation table claims `.163`. The node will come back on `.163` after
+> the wipe."
+>
+> "`kubectl get ciliuml2announcementpolicy home-ops -o yaml` → `spec` has `serviceSelector`, `interfaces:
+> [^bond0$]`, `externalIPs: true`, `loadBalancerIPs: true` and **no `nodeSelector`**. `kubectl -n network
+> get envoyproxy envoy -o yaml` → **no `nodeSelector`**, only `externalTrafficPolicy: Local` … Today the
+> VIP stays on `freyja` only because `kubectl get nodes` lists `freyja` alone."
+
+What that changes in this record:
+
+- **"No new DNS name" was the wrong wording.** A LAN-only A record `heimdall.nikolov.fyi → 10.50.10.163`
+  already exists, synthesised by the gateway from the reservation's hostname; it is not one of the 111
+  hand-made local-DNS rows and `cloudflare-dns-query` returns no answer, so nothing public appears. No
+  work, and no owner step — but the record must not claim no name exists.
+- **The guards are the task, not the state.** Neither `nodeSelector` is in Git or in the live objects
+  (the Sheriff checked both), so the LAN's only entry point sits on `freyja` today by placement, not by
+  pin. They land through Flux and are read back **before** `heimdall` joins.
+- **`bond0` is the trigger, and the base worker config is where it comes from.** The policy selects any
+  node with a `bond0` interface. `heimdall`'s patch aliases the NIC to `eth0` on purpose; the stored
+  base `worker.yaml` under `~/.config/talos/freyja/trial-config/` still builds `bond0` for `freyja`'s MAC
+  and `hostname: freyja`. It must not be retargeted at heimdall — the patch carries the alias, the base
+  file stays `freyja`'s — or a `bond0` materialises on the new node, the policy selects it, and with
+  `externalTrafficPolicy: Local` and one proxy replica a `.60` announced by `heimdall` dead-ends.
+- **Nothing else moves.** `list_port_forwards`, `dynamic DNS` and `vpn tunnels` all return `[]`, there is
+  no `cloudflared` workload, `wildcard-nikolov-fyi-tls` covers any future name, and `10.50.10.163`
+  already sits in the `Allow nixos laptop to k3s nodes` IP list, so rejoining adds no rule.
+- **A stale duplicate exists and is left alone.** A second reservation also named `heimdall` pins MAC
+  `e4:5f:01:29:2a:cb` (Raspberry Pi OUI) to `10.10.1.45`. No address conflict, nothing in this task
+  depends on it; deleting the row is the owner's call.
 
 ## Alternatives considered
 

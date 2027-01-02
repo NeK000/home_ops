@@ -176,7 +176,10 @@ Values that must not be "corrected" later:
   true` lets Longhorn use the whole 476.9 GB.
 - `eth0` is what Talos names the NIC under `net.ifnames=0`; the alias pins it by MAC and driver and
   matches `devices: bond+,eth0` in the Cilium values. It is **not** called `bond0` — one NIC on this
-  machine, and a fake bond name is exactly the fiction this ADR refuses.
+  machine, and a fake bond name is exactly the fiction this ADR refuses. It is applied as
+  `--config-patch` over the base `worker.yaml`; retargeting that base file's `LinkAliasConfig` at
+  heimdall's MAC would create a `bond0` on the node, which is the interface the L2 announcement policy
+  selects (see *Network*, above).
 
 ### Longhorn values
 
@@ -197,6 +200,33 @@ Values that must not be "corrected" later:
 settings.longhorn.io replica-soft-anti-affinity -o jsonpath='{.value}'` → `false`). With two nodes and
 without it, both replicas of a volume may sit on `freyja` and the change would look done while buying
 nothing. It is part of this task, not a follow-up.
+
+### Network, as verified 2027-01-02
+
+Subnet Sheriff read UniFi and both live objects; this is what the builder can rely on, and nothing else
+in the network changes:
+
+- **The address is fixed.** Reservation id `0a4c6110-fb64-4aff-9ad5-50d158222c7b`, `use_fixedip: true`,
+  MAC `c8:5b:76:fa:ed:a1`, client name `heimdall`, sitting below the MGMT-NET pool
+  (`10.50.10.180`–`10.50.10.254` on VLAN 10). No dynamic lease can be handed `.163`, so criterion 2's
+  `INTERNAL-IP` and every `talosctl -n 10.50.10.163` call are stable across the wipe and reboots.
+- **A LAN-only name appears by itself.** `heimdall.nikolov.fyi → 10.50.10.163` is synthesised by the
+  gateway from the reservation's hostname. It is not a hand-made local-DNS row and returns no public
+  answer, so there is nothing to add and nothing to check — do not create a DNS row for it.
+- **The guards are step 1 and they are missing.** Neither `nodeSelector` exists in Git or in the cluster
+  today; the VIP is on `freyja` by placement alone. Do not start the node join until criterion 9 reads
+  `kubernetes.io/hostname: freyja` on the policy *and* the proxy pod is scheduled on `freyja`.
+- **`bond0` is what moves the VIP.** The policy's `interfaces: [^bond0$]` selects any node that has a
+  `bond0`. `heimdall`'s patch aliases its NIC to `eth0` for that reason; the base `worker.yaml` kept with
+  the admin credentials (`~/.config/talos/freyja/trial-config/worker.yaml`) still builds `bond0` and
+  `hostname: freyja` for `freyja`'s MAC. Apply `talos/patches/heimdall.yaml` **as a patch on top of it**
+  and do not retarget the base file's `LinkAliasConfig` at heimdall — a `bond0` there makes the policy
+  select the new node, and with `externalTrafficPolicy: Local` and one proxy replica a `.60` announced
+  by `heimdall` dead-ends.
+- **Nothing else moves.** No port forwards, no dynamic DNS, no VPN tunnels, no `cloudflared` workload,
+  cert `wildcard-nikolov-fyi-tls` unchanged, and `.163` is already in the `Allow nixos laptop to k3s
+  nodes` IP list, so rejoining opens no rule. A stale second reservation named `heimdall`
+  (`10.10.1.45`, MAC `e4:5f:01:29:2a:cb`) exists in UniFi — out of scope, do not touch it.
 
 ### Capacity, so nobody schedules a 300 GB volume later
 
@@ -318,9 +348,19 @@ the rollback and it is the owner's call.
   leave the machine in maintenance mode. Secure Boot is already off; the BIOS expectations are "boot from
   USB, then Talos first" and "Wake on LAN off" if it is set (an I219 bug plus a scheduled wake is a bad
   pair). The NixOS install will not survive this — already agreed on 2027-01-02.
-- **Subnet Sheriff (`subnet-sheriff`):** confirm `10.50.10.163` is a **fixed DHCP reservation** for
-  `c8:5b:76:fa:ed:a1` rather than a dynamic lease, and own the review of the two `nodeSelector`s. This is
-  quoted in ADR-0024's `Network:` line, and an answer is required before `Pipeline: in build`.
+- **Subnet Sheriff (`subnet-sheriff`):** **answered 2027-01-02, closed.** `10.50.10.163` is a fixed DHCP
+  reservation (UniFi id `0a4c6110-fb64-4aff-9ad5-50d158222c7b`), `use_fixedip: true`, MAC
+  `c8:5b:76:fa:ed:a1`, client name `heimdall`, below the MGMT-NET pool `10.50.10.180`–`10.50.10.254` on
+  VLAN 10, so no dynamic lease can take it. Nothing else moves: no port forwards, no dynamic DNS, no
+  VPN tunnels, no `cloudflared`, no new firewall rule (`.163` already sits in `Allow nixos laptop to
+  k3s nodes`). Two facts he found that this doc now carries: a LAN-only `heimdall.nikolov.fyi` record is
+  synthesised from the reservation's hostname (see *Network*, below), and a stale second reservation
+  named `heimdall` at `10.10.1.45` (MAC `e4:5f:01:29:2a:cb`) exists in the table — no conflict, deletion
+  is the owner's call. He still owns the review of criterion 9's evidence.
+- **Subnet Sheriff (`subnet-sheriff`):** confirmed by inspection on 2027-01-02 that **neither guard is in
+  place** — the live `CiliumL2AnnouncementPolicy home-ops` and `EnvoyProxy envoy` have no
+  `spec.nodeSelector`, and neither do the two manifests on `main`. Step 1 below is real work, not a
+  formality; until it merges, `10.50.10.60` stays on `freyja` only because `freyja` is the only node.
 - **Nikolay:** confirm the charge window you set (`60`/`80` unless you say otherwise) so criterion 13 has
   something to compare against, and tell me the result if you read it from the machine — the machine is
   off the network as I write this (`ping`, `:22` and `:50000` all dead), so I could not read it myself.
