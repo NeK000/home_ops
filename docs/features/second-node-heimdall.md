@@ -107,13 +107,18 @@ Phase B does not start until phase A's criteria pass.
     2, two disks, and that a node outage makes volumes degraded-not-faulted.
 12. Nothing was pushed to `main` and no secret appears in the diff; `git log origin/main --oneline -1` is
     unchanged by the work.
-13. The battery's charge window survived the OS change. Before the install, record
-    `cat /sys/class/power_supply/BAT0/charge_control_start_threshold` and `…_end_threshold` from the
-    machine (older kernels name them `charge_start_threshold` / `charge_stop_threshold`; accept either).
-    After the install, `talosctl -n 10.50.10.163 read` of the same two files prints **the same pair**,
-    and it still prints that pair after criterion 8's reboot. Whatever the pair is, it is in the PR body.
-    Talos has no service that could re-apply it, so a drift means the embedded controller reset and the
-    fix is a one-off firmware or live-USB write — record which happened.
+13. The battery's charge window is the one Nikolay states, and it survived the OS change. The "before"
+    is **his statement of the window**, quoted in the PR body — not a reading, because there is none:
+    the maintenance runtime serves no filesystem read (`talosctl read` has no `--insecure`, so
+    `/sys/class/power_supply/BAT0/…` is unreachable before the install), and a post-install `60/80` is
+    equally consistent with a window that was set to something else and then reset. After the install,
+    `talosctl read -n 10.50.10.163 /sys/class/power_supply/BAT0/charge_control_start_threshold` and
+    `…_end_threshold` (older kernels name them `charge_start_threshold` / `charge_stop_threshold`; accept
+    either) print the same pair, and again after criterion 8's reboot. Pass = the pair equals what he
+    stated; fail = it differs, and the fix is a one-off firmware or live-USB write because Talos has no
+    service that re-applies it — record which happened. If he never states a window, the criterion is
+    recorded `not executed — no readable baseline`; that does not block phase A or B, and the pair that
+    is read is still reported.
 
 ## Design
 
@@ -384,9 +389,10 @@ the rollback and it is the owner's call.
   `spec.nodeSelector`, and neither did the two manifests on `main` — which is why step 1 is real work and
   not a formality: until it merges, `10.50.10.60` stays on `freyja` only because `freyja` is the only
   node. He still owns the review of criterion 9's post-join evidence.
-- **Nikolay:** confirm the charge window you set (`60`/`80` unless you say otherwise) so criterion 13 has
-  something to compare against, and tell me the result if you read it from the machine — the machine is
-  off the network as I write this (`ping`, `:22` and `:50000` all dead), so I could not read it myself.
+- **Nikolay:** **state** the charge window you set in NixOS (`60`/`80` unless you say otherwise). Criterion
+  13 has no other baseline: the machine is now in maintenance mode, where `talosctl read` cannot reach
+  `/sys` at all (`--insecure` does not exist for that verb), so the pair cannot be read before the wipe.
+  Your statement is what the post-install read is compared against, and it is quoted in the PR body.
 - **Nikolay:** approve the replica sweep window. It touches every volume the family uses and takes hours;
   it must not run while somebody is working in Paperless or Nextcloud.
 
