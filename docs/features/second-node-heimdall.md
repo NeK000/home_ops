@@ -377,8 +377,11 @@ the rollback and it is the owner's call.
 - Criterion 8: `talosctl -n 10.50.10.163 reboot`, then poll volumes and one HTTP check per app during
   the outage and after the rebuild; record the rebuild wall time. This reboots only the new node and is
   allowed. `talosctl reset` is not part of the test plan and needs Nikolay.
-- Criterion 9: record `curl -sS -o /dev/null -w '%{http_code}'` for three hostnames before, compare
-  after; and from a LAN workstation `ping -c1 10.50.10.60 && ip neigh show 10.50.10.60` resolves to
+- Criterion 9: **all five reads in the criterion are the evidence; this line is a reminder, not the list.**
+  Capture the policy field, the rendered Deployment, the scheduled pod, the lease holder, and the LAN
+  ARP entry — an entry that quotes only the HTTP codes and the `ip neigh` MAC comes back unevidenced for
+  the first three. `curl -sS -o /dev/null -w '%{http_code}'` for three hostnames before and after, and
+  from a LAN workstation `ping -c1 10.50.10.60 && ip neigh show 10.50.10.60` resolves to
   `c8:5b:76:2e:29:8c` (`freyja`'s MAC). `arping` is not usable here — it needs `CAP_NET_RAW` and returns
   `socket: Operation not permitted` under this account, so do not reach for it and do not explain the
   failure away.
