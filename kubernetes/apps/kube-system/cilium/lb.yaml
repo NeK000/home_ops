@@ -14,6 +14,12 @@ kind: CiliumL2AnnouncementPolicy
 metadata:
   name: home-ops
 spec:
+  # The LAN's only entry point stays on the control-plane node (ADR-0024). Without this,
+  # a node carrying bond0 becomes an eligible announcer for 10.50.10.60 with no proxy pod
+  # behind it, and externalTrafficPolicy: Local dead-ends every hostname.
+  nodeSelector:
+    matchLabels:
+      kubernetes.io/hostname: freyja
   serviceSelector:
     matchExpressions:
       - key: io.kubernetes.service.name
