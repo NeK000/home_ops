@@ -74,8 +74,11 @@ Phase B does not start until phase A's criteria pass.
    `eth0`, and every volume is back to criterion 6's baseline. Record the rebuild duration in the PR.
 9. The LAN entry point did not move, read at all five places that can disagree:
    `kubectl get ciliuml2announcementpolicies.cilium.io home-ops -o
-   jsonpath='{.spec.nodeSelector.kubernetes\.io/hostname}'` prints `freyja` (the unescaped
-   `{.spec.nodeSelector}` prints `map[kubernetes.io/hostname:freyja]`, so pin the field, not the map);
+   jsonpath='{.spec.nodeSelector.matchLabels.kubernetes\.io/hostname}'` prints `freyja`. It is
+   `matchLabels` and not `{.spec.nodeSelector.kubernetes\.io/hostname}`: the policy's `nodeSelector` is a
+   `LabelSelector` struct, so a path straight through it prints nothing even when the guard is present
+   (checked against the live object after the guard landed — the short path is empty, the `matchLabels`
+   path prints `freyja`, and `{.spec.nodeSelector}` prints `{"matchLabels":{"kubernetes.io/hostname":"freyja"}}`);
    `kubectl -n envoy-gateway-system get deploy envoy-network-envoy-internal-1102ed95 -o
    jsonpath='{.spec.template.spec.nodeSelector.kubernetes\.io/hostname}'` prints `freyja` — the
    `EnvoyProxy` CR is `network/envoy` and its `envoyDeployment.pod.nodeSelector` is intent until Envoy
@@ -231,9 +234,11 @@ in the network changes:
 - **A LAN-only name appears by itself.** `heimdall.nikolov.fyi → 10.50.10.163` is synthesised by the
   gateway from the reservation's hostname. It is not a hand-made local-DNS row and returns no public
   answer, so there is nothing to add and nothing to check — do not create a DNS row for it.
-- **The guards are step 1 and they are missing.** Neither `nodeSelector` exists in Git or in the cluster
-  today; the VIP is on `freyja` by placement alone. Do not start the node join until criterion 9 reads
-  `kubernetes.io/hostname: freyja` on the policy *and* the proxy pod is scheduled on `freyja`.
+- **The guards were step 1, and they landed.** Neither `nodeSelector` was in Git or in the cluster on
+  2027-01-02; both came in with #49 (`35b2446`) and are live from `main@73c3ce2`. The VIP is pinned to
+  `freyja` now, not merely placed there. What still has to hold before the node join is criterion 9's
+  read-back, all five reads — the pin, the rendered Deployment, the scheduled pod, the lease holder and
+  the ARP entry — because any one of them alone goes green on a broken entry point.
 - **`bond0` is what moves the VIP.** The policy's `interfaces: [^bond0$]` selects any node that has a
   `bond0`. `heimdall`'s patch aliases its NIC to `eth0` for that reason; the base `worker.yaml` kept with
   the admin credentials (`~/.config/talos/freyja/trial-config/worker.yaml`) still builds `bond0` and
