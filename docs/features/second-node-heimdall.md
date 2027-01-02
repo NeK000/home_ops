@@ -320,16 +320,24 @@ Rules for the sweep:
    ```
    Expected: `MZVLW256HEHP-000L7` (238.5 GB) and `MZVKV512HAJH-000L1` (476.9 GB), neither marked
    `systemDisk`. If the model strings differ by so much as a suffix, stop and fix the patch.
-4. **Builder:** apply the cluster's stored worker config plus the repo patch, copying neither file:
+4. **Builder:** dry-run the merged config before applying it, and make the check fail loudly. Two traps
+   sit in this one line and both make it pass without checking anything: `apply-config --dry-run` writes
+   the diff to **stderr**, and `grep -c` exits 1 when the count is 0 — exactly when the config is right.
 
    ```sh
-   talosctl apply-config --insecure -n 10.50.10.163 --dry-run \
-     -f ~/.config/talos/freyja/trial-config/worker.yaml \
-     --config-patch @talos/patches/heimdall.yaml | grep -cE 'kind: (BondConfig|KubeProxyConfig)'
+   if talosctl apply-config --insecure -n 10.50.10.163 --dry-run \
+        -f ~/.config/talos/freyja/trial-config/worker.yaml \
+        --config-patch @talos/patches/heimdall.yaml 2>&1 \
+        | grep -qE 'kind: (BondConfig|KubeProxyConfig)'; then
+     echo 'bond0 or KubeProxyConfig survived the patch — stop before the wipe'; exit 1
+   fi
    ```
 
-   That must print `0` before the real apply — no `bond0` survives from the base config, and no
-   `KubeProxyConfig` (illegal on a worker) is present. Then the same command without `--dry-run`.
+   Proven against the live maintenance node in both directions: the base config **alone** matches
+   (`BondConfig`), base + patch matches nothing, and the merged set is 17 documents — one
+   `UnattendedInstallConfig` on `MZVLW256HEHP-000L7` with `wipe: true`, one `eth0` alias on
+   `c8:5b:76:fa:ed:a1`, one `longhorn` volume on `MZVKV512HAJH-000L1`, and the base file's
+   `wipe: false` install line replaced rather than merged. Then the same command without `--dry-run`.
    `worker.yaml` carries the cluster CA and tokens; it stays with the admin credentials and never enters
    Git. If it is missing, the task stops — do not regenerate the cluster's secrets to get one.
 5. **Builder:** wait for install + reboot, prove criteria 1–4 and 10, then change the Longhorn values and
