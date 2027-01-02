@@ -72,10 +72,22 @@ Phase B does not start until phase A's criteria pass.
    page still returns its normal status. Within 5 minutes of the node returning, `kubectl get node
    heimdall` is `Ready`, `talosctl -n 10.50.10.163 get addresses` still shows `10.50.10.163/24` on
    `eth0`, and every volume is back to criterion 6's baseline. Record the rebuild duration in the PR.
-9. The LAN entry point did not move: `kubectl get ciliuml2announcementpolicies.cilium.io home-ops -o
-   jsonpath='{.spec.nodeSelector}'` shows `kubernetes.io/hostname: freyja`; the `envoy-internal` proxy
-   pod runs on `freyja`; and three hostnames from the applications page return the status codes recorded
-   before the change.
+9. The LAN entry point did not move, read at all four places that can disagree:
+   `kubectl get ciliuml2announcementpolicies.cilium.io home-ops -o
+   jsonpath='{.spec.nodeSelector.kubernetes\.io/hostname}'` prints `freyja` (the unescaped
+   `{.spec.nodeSelector}` prints `map[kubernetes.io/hostname:freyja]`, so pin the field, not the map);
+   `kubectl -n envoy-gateway-system get deploy envoy-network-envoy-internal-1102ed95 -o
+   jsonpath='{.spec.template.spec.nodeSelector.kubernetes\.io/hostname}'` prints `freyja` — the
+   `EnvoyProxy` CR is `network/envoy` and its `envoyDeployment.pod.nodeSelector` is intent until Envoy
+   Gateway renders it into that Deployment, so the Deployment is the evidence and the CR is not;
+   `kubectl -n kube-system get lease
+   cilium-l2announce-envoy-gateway-system.envoy-network-envoy-internal-1102ed95 -o
+   jsonpath='{.spec.holderIdentity}'` prints `freyja` — the lease holder is the only object that says who
+   actually answers ARP for `10.50.10.60`, and it stays green when the proxy pod has moved;
+   from a workstation on the LAN `ping -c1 10.50.10.60 && ip neigh show 10.50.10.60` shows
+   `c8:5b:76:2e:29:8c` (`freyja`'s MAC — `arping` needs `CAP_NET_RAW` and does not run as this account),
+   matching `talosctl -n 10.50.10.162 get links` → `bond0 … c8:5b:76:2e:29:8c`; and three hostnames from
+   the applications page return the status codes recorded before the change.
 10. `talos/patches/heimdall.yaml` is in Git with no secret material (`grep -Eic 'token|BEGIN|LS0t'` → `0`)
     and is the only node artefact added — no `*.pem`, no `controlplane.yaml`, no `worker.yaml`, no
     `talosconfig`.
@@ -354,13 +366,13 @@ the rollback and it is the owner's call.
   VLAN 10, so no dynamic lease can take it. Nothing else moves: no port forwards, no dynamic DNS, no
   VPN tunnels, no `cloudflared`, no new firewall rule (`.163` already sits in `Allow nixos laptop to
   k3s nodes`). Two facts he found that this doc now carries: a LAN-only `heimdall.nikolov.fyi` record is
-  synthesised from the reservation's hostname (see *Network*, below), and a stale second reservation
+  synthesised from the reservation's hostname (see *Network*, above), and a stale second reservation
   named `heimdall` at `10.10.1.45` (MAC `e4:5f:01:29:2a:cb`) exists in the table — no conflict, deletion
-  is the owner's call. He still owns the review of criterion 9's evidence.
-- **Subnet Sheriff (`subnet-sheriff`):** confirmed by inspection on 2027-01-02 that **neither guard is in
-  place** — the live `CiliumL2AnnouncementPolicy home-ops` and `EnvoyProxy envoy` have no
-  `spec.nodeSelector`, and neither do the two manifests on `main`. Step 1 below is real work, not a
-  formality; until it merges, `10.50.10.60` stays on `freyja` only because `freyja` is the only node.
+  is the owner's call. Separately, he confirmed by inspection the same day that **neither guard was in
+  place** — the live `CiliumL2AnnouncementPolicy home-ops` and `EnvoyProxy envoy` carried no
+  `spec.nodeSelector`, and neither did the two manifests on `main` — which is why step 1 is real work and
+  not a formality: until it merges, `10.50.10.60` stays on `freyja` only because `freyja` is the only
+  node. He still owns the review of criterion 9's post-join evidence.
 - **Nikolay:** confirm the charge window you set (`60`/`80` unless you say otherwise) so criterion 13 has
   something to compare against, and tell me the result if you read it from the machine — the machine is
   off the network as I write this (`ping`, `:22` and `:50000` all dead), so I could not read it myself.
